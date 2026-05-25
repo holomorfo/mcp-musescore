@@ -168,9 +168,20 @@ Bridge` controls to:
 - select notes/ranges in MuseScore and see a selected-note pitch diagram update
   in the HTML report.
 
+The live bridge has an in-page `Live bridge debug` panel. Open it to see every
+WebSocket command and response. Browser developer tools are also useful:
+
+- Safari: `Develop -> Show Web Inspector`
+- Chrome/Edge: `View -> Developer -> Developer Tools`
+
 The live bridge requires the updated QML plugin. If `getLivePosition` or
 `getSelectedNotes` returns `Unknown command`, quit and reopen MuseScore, then run
 the `musescore-mcp-websocket` plugin again.
+
+Playback tracking has two modes. If MuseScore exposes a live playback cursor,
+the report follows it. If not, use the report's `Play/Pause MuseScore` button or
+`Start tracking from selection`, and set the BPM field to match MuseScore's
+toolbar tempo. For the current Fur Elise report this defaults to `72`.
 
 Useful output files:
 

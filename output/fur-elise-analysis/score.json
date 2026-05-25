@@ -163,7 +163,7 @@
     {
       "measure": 3,
       "startTick": 960,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -303,7 +303,7 @@
     {
       "measure": 4,
       "startTick": 1680,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -443,7 +443,7 @@
     {
       "measure": 5,
       "startTick": 2400,
-      "numElements": 19,
+      "numElements": 18,
       "elements": {
         "staff0": [
           {
@@ -692,7 +692,7 @@
     {
       "measure": 7,
       "startTick": 3840,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -832,7 +832,7 @@
     {
       "measure": 8,
       "startTick": 4560,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -1191,7 +1191,7 @@
     {
       "measure": 11,
       "startTick": 6480,
-      "numElements": 14,
+      "numElements": 13,
       "elements": {
         "staff0": [
           {
@@ -1323,7 +1323,7 @@
     {
       "measure": 12,
       "startTick": 7200,
-      "numElements": 12,
+      "numElements": 11,
       "elements": {
         "staff0": [
           {
@@ -1455,7 +1455,7 @@
     {
       "measure": 13,
       "startTick": 7920,
-      "numElements": 12,
+      "numElements": 11,
       "elements": {
         "staff0": [
           {
@@ -2102,7 +2102,7 @@
     {
       "measure": 18,
       "startTick": 11520,
-      "numElements": 20,
+      "numElements": 19,
       "elements": {
         "staff0": [
           {
@@ -2242,7 +2242,7 @@
     {
       "measure": 19,
       "startTick": 12240,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -2382,7 +2382,7 @@
     {
       "measure": 20,
       "startTick": 12960,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -2631,7 +2631,7 @@
     {
       "measure": 22,
       "startTick": 14400,
-      "numElements": 19,
+      "numElements": 18,
       "elements": {
         "staff0": [
           {
@@ -2771,7 +2771,7 @@
     {
       "measure": 23,
       "startTick": 15120,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -6240,7 +6240,7 @@
     {
       "measure": 43,
       "startTick": 29520,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -6380,7 +6380,7 @@
     {
       "measure": 44,
       "startTick": 30240,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -6629,7 +6629,7 @@
     {
       "measure": 46,
       "startTick": 31680,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -6769,7 +6769,7 @@
     {
       "measure": 47,
       "startTick": 32400,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -7049,7 +7049,7 @@
     {
       "measure": 49,
       "startTick": 33840,
-      "numElements": 18,
+      "numElements": 17,
       "elements": {
         "staff0": [
           {
@@ -7445,7 +7445,7 @@
     {
       "measure": 52,
       "startTick": 36000,
-      "numElements": 14,
+      "numElements": 13,
       "elements": {
         "staff0": [
           {
@@ -10126,7 +10126,7 @@
     {
       "measure": 80,
       "startTick": 56160,
-      "numElements": 21,
+      "numElements": 20,
       "elements": {
         "staff0": [
           {
@@ -11194,7 +11194,7 @@
     {
       "measure": 86,
       "startTick": 60480,
-      "numElements": 19,
+      "numElements": 18,
       "elements": {
         "staff0": [
           {
@@ -11334,7 +11334,7 @@
     {
       "measure": 87,
       "startTick": 61200,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -11474,7 +11474,7 @@
     {
       "measure": 88,
       "startTick": 61920,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -11723,7 +11723,7 @@
     {
       "measure": 90,
       "startTick": 63360,
-      "numElements": 19,
+      "numElements": 18,
       "elements": {
         "staff0": [
           {
@@ -11863,7 +11863,7 @@
     {
       "measure": 91,
       "startTick": 64080,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -12143,7 +12143,7 @@
     {
       "measure": 93,
       "startTick": 65520,
-      "numElements": 12,
+      "numElements": 11,
       "elements": {
         "staff0": [
           {
@@ -12275,7 +12275,7 @@
     {
       "measure": 94,
       "startTick": 66240,
-      "numElements": 18,
+      "numElements": 17,
       "elements": {
         "staff0": [
           {
@@ -12407,7 +12407,7 @@
     {
       "measure": 95,
       "startTick": 66960,
-      "numElements": 12,
+      "numElements": 11,
       "elements": {
         "staff0": [
           {
@@ -12539,7 +12539,7 @@
     {
       "measure": 96,
       "startTick": 67680,
-      "numElements": 14,
+      "numElements": 13,
       "elements": {
         "staff0": [
           {
@@ -13054,7 +13054,7 @@
     {
       "measure": 100,
       "startTick": 70560,
-      "numElements": 14,
+      "numElements": 13,
       "elements": {
         "staff0": [
           {
@@ -13194,7 +13194,7 @@
     {
       "measure": 101,
       "startTick": 71280,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -13334,7 +13334,7 @@
     {
       "measure": 102,
       "startTick": 72000,
-      "numElements": 19,
+      "numElements": 18,
       "elements": {
         "staff0": [
           {
@@ -13583,7 +13583,7 @@
     {
       "measure": 104,
       "startTick": 73440,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {
@@ -13723,7 +13723,7 @@
     {
       "measure": 105,
       "startTick": 74160,
-      "numElements": 13,
+      "numElements": 12,
       "elements": {
         "staff0": [
           {

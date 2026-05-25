@@ -20,13 +20,14 @@
     .live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:14px}
     .small{font-size:12px;color:#64748b}.ok{color:#047857;font-weight:700}.warn{color:#b45309;font-weight:700}
     #selected-notes-summary{font-size:13px;margin-bottom:8px}
+    .live-debug{margin-top:12px}.live-debug pre{max-height:220px;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:6px;padding:10px;font-size:11px}
     @media (max-width:900px){.live-grid{grid-template-columns:1fr}}
     code{background:#f3f4f6;padding:1px 4px;border-radius:4px}
     </style></head>
 <body>
 <h1>MuseScore Musicological Analysis</h1>
 <p><strong>Analyzed score:</strong> Beethoven_-_Fr_Elise_Bagatelle_No._25_WoO_59.mscz</p>
-<p>Generated 2026-05-24T20:57:42 from the live MuseScore MCP WebSocket.</p>
+<p>Generated 2026-05-24T21:17:59 from the live MuseScore MCP WebSocket.</p>
 <div class="grid"><div class='card'><strong>Score</strong><br>Beethoven_-_Fr_Elise_Bagatelle_No._25_WoO_59.mscz</div><div class='card'><strong>Measures</strong><br>106</div><div class='card'><strong>Staves</strong><br>2</div><div class='card'><strong>Inferred key</strong><br>a minor</div><div class='card'><strong>Melodic ambitus</strong><br>A3 to F#6</div></div>
 <h2>Annotated Piano Roll</h2>
 <div class="note">Colored vertical bands show harmonic regions, teal arcs show broad phrase groupings, and red arcs mark recurring motivic cells in the upper line.</div>
@@ -54,7 +55,7 @@
     <button type="button" id="live-start">Start tracking from selection</button>
     <button type="button" id="live-toggle">Play/Pause MuseScore</button>
     <button type="button" id="live-stop">Stop tracking</button>
-    <label>BPM <input id="live-bpm" type="number" value="120" min="20" max="300" step="1"></label>
+    <label>BPM <input id="live-bpm" type="number" value="72" min="20" max="300" step="1"></label>
     <span id="live-status">Not connected</span>
   </div>
   <div class="live-grid">
@@ -69,6 +70,10 @@
       <svg id="selected-notes-diagram" viewBox="0 0 420 160" width="100%" height="160" role="img"></svg>
     </section>
   </div>
+  <details class="live-debug">
+    <summary>Live bridge debug</summary>
+    <pre id="live-debug-log">No live messages yet.</pre>
+  </details>
 </div>
 <script>
 (function () {
@@ -82,13 +87,25 @@
   const playhead = document.getElementById("live-playhead");
   const playheadLabel = document.getElementById("live-playhead-label");
   const bpmInput = document.getElementById("live-bpm");
+  const debugLog = document.getElementById("live-debug-log");
   let ws = null;
   let requestId = 1;
   let polling = null;
+  let pollingBusy = false;
+  let commandQueue = Promise.resolve();
+  const debugLines = [];
+
+  function logDebug(message, payload) {
+    const text = payload === undefined ? message : `${message} ${JSON.stringify(payload).slice(0, 800)}`;
+    debugLines.push(`${new Date().toLocaleTimeString()} ${text}`);
+    while (debugLines.length > 80) debugLines.shift();
+    debugLog.textContent = debugLines.join("\n");
+  }
 
   function setStatus(text, ok) {
     statusEl.textContent = text;
     statusEl.className = ok ? "ok" : "warn";
+    logDebug(ok ? "STATUS" : "WARN", text);
   }
 
   function connect() {
@@ -113,16 +130,31 @@
   }
 
   function send(action, params) {
+    commandQueue = commandQueue
+      .catch(() => {})
+      .then(() => sendRaw(action, params));
+    return commandQueue;
+  }
+
+  function sendRaw(action, params) {
     return connect().then(() => new Promise((resolve, reject) => {
       const id = requestId++;
       const handler = (event) => {
         let payload;
-        try { payload = JSON.parse(event.data); } catch (error) { return; }
+        try { payload = JSON.parse(event.data); } catch (error) {
+          logDebug("BAD JSON", event.data);
+          return;
+        }
         ws.removeEventListener("message", handler);
-        if (payload.status === "error") reject(new Error(payload.message || "MCP error"));
-        else resolve(payload.result);
+        logDebug(`RECV ${action}`, payload);
+        if (payload.status === "error") {
+          reject(new Error(payload.message || "MCP error"));
+        } else {
+          resolve(payload.result);
+        }
       };
       ws.addEventListener("message", handler);
+      logDebug(`SEND ${action}`, params || {});
       ws.send(JSON.stringify({ id, action, params: params || {} }));
     }));
   }
@@ -204,10 +236,24 @@
     });
   }
 
-  function pollLive() {
+  async function pollLive() {
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    send("getLivePosition", { ticksPerQuarter }).then(updatePlayhead).catch(() => {});
-    send("getSelectedNotes", { ticksPerQuarter }).then(drawSelectedNotes).catch(() => {});
+    if (pollingBusy) return;
+    pollingBusy = true;
+    try {
+      const position = await send("getLivePosition", { ticksPerQuarter });
+      updatePlayhead(position);
+      const selection = await send("getSelectedNotes", { ticksPerQuarter });
+      drawSelectedNotes(selection);
+      setStatus("Connected to MuseScore MCP", true);
+    } catch (error) {
+      setStatus(error.message, false);
+      if (String(error.message).includes("Unknown command")) {
+        logDebug("TIP", "MuseScore is running an old plugin instance. Quit MuseScore completely, reopen it, open the score, and run the plugin again.");
+      }
+    } finally {
+      pollingBusy = false;
+    }
   }
 
   document.getElementById("live-connect").addEventListener("click", () => connect().then(pollLive).catch(() => {}));

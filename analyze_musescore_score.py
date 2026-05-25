@@ -428,7 +428,7 @@ def piano_roll_svg(events: list[Event], harmony: list[dict[str, Any]], melody: d
     )
 
 
-def live_bridge_html(ticks_per_quarter: float, max_measure: int) -> str:
+def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: float) -> str:
     return f"""
 <div class="live-panel">
   <div class="live-controls">
@@ -436,7 +436,7 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int) -> str:
     <button type="button" id="live-start">Start tracking from selection</button>
     <button type="button" id="live-toggle">Play/Pause MuseScore</button>
     <button type="button" id="live-stop">Stop tracking</button>
-    <label>BPM <input id="live-bpm" type="number" value="120" min="20" max="300" step="1"></label>
+    <label>BPM <input id="live-bpm" type="number" value="{default_bpm:g}" min="20" max="300" step="1"></label>
     <span id="live-status">Not connected</span>
   </div>
   <div class="live-grid">
@@ -451,6 +451,10 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int) -> str:
       <svg id="selected-notes-diagram" viewBox="0 0 420 160" width="100%" height="160" role="img"></svg>
     </section>
   </div>
+  <details class="live-debug">
+    <summary>Live bridge debug</summary>
+    <pre id="live-debug-log">No live messages yet.</pre>
+  </details>
 </div>
 <script>
 (function () {{
@@ -464,13 +468,25 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int) -> str:
   const playhead = document.getElementById("live-playhead");
   const playheadLabel = document.getElementById("live-playhead-label");
   const bpmInput = document.getElementById("live-bpm");
+  const debugLog = document.getElementById("live-debug-log");
   let ws = null;
   let requestId = 1;
   let polling = null;
+  let pollingBusy = false;
+  let commandQueue = Promise.resolve();
+  const debugLines = [];
+
+  function logDebug(message, payload) {{
+    const text = payload === undefined ? message : `${{message}} ${{JSON.stringify(payload).slice(0, 800)}}`;
+    debugLines.push(`${{new Date().toLocaleTimeString()}} ${{text}}`);
+    while (debugLines.length > 80) debugLines.shift();
+    debugLog.textContent = debugLines.join("\\n");
+  }}
 
   function setStatus(text, ok) {{
     statusEl.textContent = text;
     statusEl.className = ok ? "ok" : "warn";
+    logDebug(ok ? "STATUS" : "WARN", text);
   }}
 
   function connect() {{
@@ -495,16 +511,31 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int) -> str:
   }}
 
   function send(action, params) {{
+    commandQueue = commandQueue
+      .catch(() => {{}})
+      .then(() => sendRaw(action, params));
+    return commandQueue;
+  }}
+
+  function sendRaw(action, params) {{
     return connect().then(() => new Promise((resolve, reject) => {{
       const id = requestId++;
       const handler = (event) => {{
         let payload;
-        try {{ payload = JSON.parse(event.data); }} catch (error) {{ return; }}
+        try {{ payload = JSON.parse(event.data); }} catch (error) {{
+          logDebug("BAD JSON", event.data);
+          return;
+        }}
         ws.removeEventListener("message", handler);
-        if (payload.status === "error") reject(new Error(payload.message || "MCP error"));
-        else resolve(payload.result);
+        logDebug(`RECV ${{action}}`, payload);
+        if (payload.status === "error") {{
+          reject(new Error(payload.message || "MCP error"));
+        }} else {{
+          resolve(payload.result);
+        }}
       }};
       ws.addEventListener("message", handler);
+      logDebug(`SEND ${{action}}`, params || {{}});
       ws.send(JSON.stringify({{ id, action, params: params || {{}} }}));
     }}));
   }}
@@ -586,10 +617,24 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int) -> str:
     }});
   }}
 
-  function pollLive() {{
+  async function pollLive() {{
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
-    send("getLivePosition", {{ ticksPerQuarter }}).then(updatePlayhead).catch(() => {{}});
-    send("getSelectedNotes", {{ ticksPerQuarter }}).then(drawSelectedNotes).catch(() => {{}});
+    if (pollingBusy) return;
+    pollingBusy = true;
+    try {{
+      const position = await send("getLivePosition", {{ ticksPerQuarter }});
+      updatePlayhead(position);
+      const selection = await send("getSelectedNotes", {{ ticksPerQuarter }});
+      drawSelectedNotes(selection);
+      setStatus("Connected to MuseScore MCP", true);
+    }} catch (error) {{
+      setStatus(error.message, false);
+      if (String(error.message).includes("Unknown command")) {{
+        logDebug("TIP", "MuseScore is running an old plugin instance. Quit MuseScore completely, reopen it, open the score, and run the plugin again.");
+      }}
+    }} finally {{
+      pollingBusy = false;
+    }}
   }}
 
   document.getElementById("live-connect").addEventListener("click", () => connect().then(pollLive).catch(() => {{}}));
@@ -932,7 +977,7 @@ def html_table(rows: list[dict[str, Any]], columns: list[str]) -> str:
     return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>"
 
 
-def write_report(output: Path, score_name: str, score: dict[str, Any], events: list[Event], ticks_per_quarter: float, harmony: list[dict[str, Any]], inferred_key: str, melody: dict[str, Any], texture: list[dict[str, Any]], schenker: list[dict[str, Any]], annotations: list[dict[str, Any]], phrase_data: dict[str, Any]) -> Path:
+def write_report(output: Path, score_name: str, score: dict[str, Any], events: list[Event], ticks_per_quarter: float, live_bpm: float, harmony: list[dict[str, Any]], inferred_key: str, melody: dict[str, Any], texture: list[dict[str, Any]], schenker: list[dict[str, Any]], annotations: list[dict[str, Any]], phrase_data: dict[str, Any]) -> Path:
     max_measure = score.get("numMeasures", len(harmony))
     report = output / "analysis-report.html"
     css = """
@@ -956,6 +1001,7 @@ def write_report(output: Path, score_name: str, score: dict[str, Any], events: l
     .live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:14px}
     .small{font-size:12px;color:#64748b}.ok{color:#047857;font-weight:700}.warn{color:#b45309;font-weight:700}
     #selected-notes-summary{font-size:13px;margin-bottom:8px}
+    .live-debug{margin-top:12px}.live-debug pre{max-height:220px;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:6px;padding:10px;font-size:11px}
     @media (max-width:900px){.live-grid{grid-template-columns:1fr}}
     code{background:#f3f4f6;padding:1px 4px;border-radius:4px}
     """
@@ -980,7 +1026,7 @@ def write_report(output: Path, score_name: str, score: dict[str, Any], events: l
 {piano_roll_svg(events, harmony, melody, max_measure)}
 <h2>Live MuseScore Bridge</h2>
 <div class="note">Open this report in a browser while the MuseScore MCP plugin is running. Use the controls to connect, follow playback, or select notes in MuseScore and see the selected pitch set diagram update here.</div>
-{live_bridge_html(ticks_per_quarter, max_measure)}
+{live_bridge_html(ticks_per_quarter, max_measure, live_bpm)}
 <h2>Chord State Machine</h2>
 <div class="note">This graph compresses the piece into recurring harmonic states. It is useful for seeing returns, loops, and common transitions, even when the raw Roman numerals need musical cleanup.</div>
 {chord_state_machine_svg(harmony, max_measure)}
@@ -1016,6 +1062,7 @@ async def main() -> None:
     parser.add_argument("--annotation-limit", type=int, default=0, help="Max measures to annotate. Use 0 for all measures.")
     parser.add_argument("--annotation-start", type=int, default=1, help="First measure to annotate.")
     parser.add_argument("--score-name", help="Explicit score/file name to print in generated reports.")
+    parser.add_argument("--live-bpm", type=float, default=120.0, help="Default BPM for the report live tracking clock.")
     args = parser.parse_args()
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -1041,6 +1088,7 @@ async def main() -> None:
         "events": len(events),
         "ticks_per_quarter": ticks_per_quarter,
         "inferred_key": inferred_key,
+        "live_bpm": args.live_bpm,
         "phrase_groups": len(phrase_data["groups"]),
         "phrase_similarity_links": len(phrase_data["pairs"]),
     }
@@ -1050,7 +1098,7 @@ async def main() -> None:
     (args.output_dir / "events.json").write_text(json.dumps([e.__dict__ for e in events], indent=2), encoding="utf-8")
     (args.output_dir / "annotations.json").write_text(json.dumps(annotations, indent=2), encoding="utf-8")
     (args.output_dir / "phrase-groups.json").write_text(json.dumps(phrase_data, indent=2), encoding="utf-8")
-    report = write_report(args.output_dir, score_name, score, events, ticks_per_quarter, harmony, inferred_key, melody, texture, schenker, annotations, phrase_data)
+    report = write_report(args.output_dir, score_name, score, events, ticks_per_quarter, args.live_bpm, harmony, inferred_key, melody, texture, schenker, annotations, phrase_data)
 
     annotation_result = None
     if args.annotate:
