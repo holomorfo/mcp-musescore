@@ -321,16 +321,68 @@ def motif_occurrences(events: list[Event], motif: list[int], max_measure: int) -
     return occurrences[:24]
 
 
-def piano_roll_svg(events: list[Event], harmony: list[dict[str, Any]], melody: dict[str, Any], max_measure: int) -> str:
+def score_tick_bounds(score: dict[str, Any], events: list[Event], max_measure: int) -> tuple[list[int], int]:
+    starts = [
+        int(measure.get("startTick", 0))
+        for measure in score.get("measures", [])[:max_measure]
+    ]
+    if not starts:
+        starts = [0]
+    event_end = max((e.start_tick + e.duration_ticks for e in events), default=starts[-1] + 1)
+    if len(starts) > 1:
+        spans = [b - a for a, b in zip(starts, starts[1:]) if b > a]
+        fallback_span = int(sorted(spans)[len(spans) // 2]) if spans else 1
+    else:
+        fallback_span = max(1, event_end - starts[-1])
+    end_tick = max(event_end, starts[-1] + fallback_span)
+    return starts, end_tick
+
+
+def x_for_tick(tick: int | float, left: float, x_scale: float) -> float:
+    return left + max(0, tick) * x_scale
+
+
+def measure_notes_payload(events: list[Event], harmony: list[dict[str, Any]], texture: list[dict[str, Any]], max_measure: int) -> list[dict[str, Any]]:
+    harmony_lookup = {int(row["measure"]): harmony_text(row) for row in harmony}
+    texture_lookup = {int(row["measure"]): row for row in texture}
+    payload = []
+    for measure in range(1, max_measure + 1):
+        pitched = [e for e in events if e.measure == measure and e.pitches]
+        notes = []
+        for event in pitched:
+            for pitch, name in zip(event.pitches, event.pitch_names):
+                notes.append({
+                    "pitchMidi": pitch,
+                    "pitchName": name or midi_name(pitch),
+                    "staff": event.staff,
+                    "voice": event.voice,
+                    "tick": event.start_tick,
+                })
+        unique_notes = sorted({(note["pitchMidi"], note["pitchName"]) for note in notes})
+        payload.append({
+            "measure": measure,
+            "harmony": harmony_lookup.get(measure, ""),
+            "density": texture_lookup.get(measure, {}).get("density", 0),
+            "register": texture_lookup.get(measure, {}).get("register", ""),
+            "notes": notes[:80],
+            "uniqueNotes": [
+                {"pitchMidi": pitch, "pitchName": name}
+                for pitch, name in unique_notes
+            ],
+        })
+    return payload
+
+
+def piano_roll_svg(score: dict[str, Any], events: list[Event], harmony: list[dict[str, Any]], melody: dict[str, Any], max_measure: int) -> str:
     pitched = [e for e in events if e.pitches and e.measure <= max_measure]
     if not pitched:
         return "<p>No pitched events available.</p>"
     min_pitch = min(p for e in pitched for p in e.pitches)
     max_pitch = max(p for e in pitched for p in e.pitches)
+    measure_starts, end_tick = score_tick_bounds(score, events, max_measure)
     width = max(1400, max_measure * 34 + 100)
     height = max(360, (max_pitch - min_pitch + 1) * 8 + 120)
-    total_quarters = max_measure * 4
-    x_scale = (width - 80) / total_quarters
+    x_scale = (width - 80) / max(1, end_tick)
     y_scale = (height - 120) / max(1, max_pitch - min_pitch + 1)
     palette = ["#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6", "#14b8a6", "#f97316"]
     left = 50
@@ -349,8 +401,9 @@ def piano_roll_svg(events: list[Event], harmony: list[dict[str, Any]], melody: d
     phrase_arcs = []
     for phrase_start in range(1, max_measure + 1, 8):
         phrase_end = min(max_measure, phrase_start + 7)
-        x1 = left + (phrase_start - 1) * 4 * x_scale
-        x2 = left + phrase_end * 4 * x_scale
+        x1 = x_for_tick(measure_starts[phrase_start - 1], left, x_scale)
+        phrase_end_tick = measure_starts[phrase_end] if phrase_end < len(measure_starts) else end_tick
+        x2 = x_for_tick(phrase_end_tick, left, x_scale)
         mid = (x1 + x2) / 2
         y = 28 if (phrase_start // 8) % 2 == 0 else 38
         phrase_arcs.append(
@@ -364,8 +417,9 @@ def piano_roll_svg(events: list[Event], harmony: list[dict[str, Any]], melody: d
     for m in range(1, max_measure + 1):
         label = harmony_text(harmony_lookup.get(m, {}))
         color = harmony_color(label)
-        x = left + (m - 1) * 4 * x_scale
-        w = 4 * x_scale
+        x = x_for_tick(measure_starts[m - 1], left, x_scale)
+        measure_end = measure_starts[m] if m < len(measure_starts) else end_tick
+        w = max(2, (measure_end - measure_starts[m - 1]) * x_scale)
         opacity = 0.09 if m % 2 else 0.14
         zones.append(
             f'<rect x="{x:.1f}" y="{top - 8:.1f}" width="{w:.1f}" height="{bottom - top + 16:.1f}" '
@@ -379,8 +433,8 @@ def piano_roll_svg(events: list[Event], harmony: list[dict[str, Any]], melody: d
 
     rects = []
     for e in pitched:
-        x = left + ((e.measure - 1) * 4 + e.offset_quarters) * x_scale
-        w = max(2, e.duration_quarters * x_scale)
+        x = x_for_tick(e.start_tick, left, x_scale)
+        w = max(2, e.duration_ticks * x_scale)
         for p in e.pitches:
             y = top + (max_pitch - p) * y_scale
             color = palette[e.staff % len(palette)]
@@ -388,7 +442,7 @@ def piano_roll_svg(events: list[Event], harmony: list[dict[str, Any]], melody: d
 
     grid = []
     for m in range(1, max_measure + 1):
-        x = left + (m - 1) * 4 * x_scale
+        x = x_for_tick(measure_starts[m - 1], left, x_scale)
         stroke = "#cbd5e1" if (m - 1) % 4 == 0 else "#e5e7eb"
         grid.append(f'<line x1="{x:.1f}" y1="{top - 8:.1f}" x2="{x:.1f}" y2="{bottom:.1f}" stroke="{stroke}"/>')
         grid.append(f'<text x="{x + 3:.1f}" y="{height - 12}" font-size="10">m{m}</text>')
@@ -397,8 +451,8 @@ def piano_roll_svg(events: list[Event], harmony: list[dict[str, Any]], melody: d
     motifs = melody.get("motifs") or []
     motif = motifs[0]["intervals"] if motifs else []
     for idx, (start, end) in enumerate(motif_occurrences(events, motif, max_measure)):
-        x1 = left + ((start.measure - 1) * 4 + start.offset_quarters) * x_scale
-        x2 = left + ((end.measure - 1) * 4 + end.offset_quarters + end.duration_quarters) * x_scale
+        x1 = x_for_tick(start.start_tick, left, x_scale)
+        x2 = x_for_tick(end.start_tick + end.duration_ticks, left, x_scale)
         peak_pitch = max(start.pitches + end.pitches)
         y = max(48, top + (max_pitch - peak_pitch) * y_scale - 16 - (idx % 3) * 8)
         motif_paths.append(
@@ -418,7 +472,8 @@ def piano_roll_svg(events: list[Event], harmony: list[dict[str, Any]], melody: d
     return (
         f'<div class="svg-scroll"><svg id="piano-roll-svg" data-max-measure="{max_measure}" '
         f'data-width="{width}" data-height="{height}" data-left="50" data-top="56" '
-        f'data-bottom="{bottom}" viewBox="0 0 {width} {height}" width="{width}" '
+        f'data-bottom="{bottom}" data-end-tick="{end_tick}" data-measure-ticks="{",".join(str(t) for t in measure_starts)}" '
+        f'viewBox="0 0 {width} {height}" width="{width}" '
         f'height="{height}" role="img">{defs}{legend}{"".join(zones)}{"".join(phrase_arcs)}'
         f'{"".join(grid)}{"".join(rects)}{"".join(motif_paths)}'
         f'<g id="live-playhead" opacity="0"><line x1="50" y1="48" x2="50" y2="{bottom}" '
@@ -428,7 +483,8 @@ def piano_roll_svg(events: list[Event], harmony: list[dict[str, Any]], melody: d
     )
 
 
-def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: float) -> str:
+def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: float, measure_notes: list[dict[str, Any]]) -> str:
+    measure_notes_json = html.escape(json.dumps(measure_notes), quote=False)
     return f"""
 <div class="live-panel">
   <div class="live-controls">
@@ -450,20 +506,29 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: fl
       <div id="selected-notes-summary">Select notes or a range in MuseScore.</div>
       <svg id="selected-notes-diagram" viewBox="0 0 420 160" width="100%" height="160" role="img"></svg>
     </section>
+    <section>
+      <h3>Current Playing Measure</h3>
+      <div id="current-measure-summary">Start live tracking to inspect the active measure.</div>
+      <svg id="current-measure-diagram" viewBox="0 0 520 180" width="100%" height="180" role="img"></svg>
+    </section>
   </div>
   <details class="live-debug">
     <summary>Live bridge debug</summary>
     <pre id="live-debug-log">No live messages yet.</pre>
   </details>
 </div>
+<script id="measure-notes-data" type="application/json">{measure_notes_json}</script>
 <script>
 (function () {{
   const ticksPerQuarter = {ticks_per_quarter};
   const maxMeasure = {max_measure};
+  const measureNotes = JSON.parse(document.getElementById("measure-notes-data").textContent);
   const statusEl = document.getElementById("live-status");
   const positionEl = document.getElementById("live-position");
   const summaryEl = document.getElementById("selected-notes-summary");
   const notesSvg = document.getElementById("selected-notes-diagram");
+  const currentMeasureSummary = document.getElementById("current-measure-summary");
+  const currentMeasureSvg = document.getElementById("current-measure-diagram");
   const pianoSvg = document.getElementById("piano-roll-svg");
   const playhead = document.getElementById("live-playhead");
   const playheadLabel = document.getElementById("live-playhead-label");
@@ -543,8 +608,9 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: fl
   function tickToX(tick) {{
     const width = Number(pianoSvg.dataset.width);
     const left = Number(pianoSvg.dataset.left);
-    const xScale = (width - 80) / (maxMeasure * 4);
-    return left + (tick / ticksPerQuarter) * xScale;
+    const endTick = Number(pianoSvg.dataset.endTick || 1);
+    const xScale = (width - 80) / Math.max(1, endTick);
+    return left + Math.max(0, tick) * xScale;
   }}
 
   function updatePlayhead(position) {{
@@ -562,6 +628,7 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: fl
     const beat = Number(position.beat || 1).toFixed(2);
     playheadLabel.textContent = `m${{position.measure || "?"}} b${{beat}}`;
     positionEl.textContent = `tick ${{position.tick}} | measure ${{position.measure}} | beat ${{beat}} | source: ${{position.source}}`;
+    drawCurrentMeasure(position.measure);
   }}
 
   function flattenNotes(selection) {{
@@ -615,6 +682,54 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: fl
       notesSvg.appendChild(el("circle", {{ cx: x, cy: y, r: 9, fill: "#2563eb", opacity: "0.9" }}));
       notesSvg.appendChild(el("text", {{ x: x, y: y - 14, "text-anchor": "middle", "font-size": 11, fill: "#111827" }}, note.pitchName || String(note.pitchMidi)));
     }});
+  }}
+
+  function drawNoteCollection(svg, notes, summaryNode, title) {{
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const ns = "http://www.w3.org/2000/svg";
+    function el(name, attrs, text) {{
+      const node = document.createElementNS(ns, name);
+      Object.entries(attrs || {{}}).forEach(([key, value]) => node.setAttribute(key, value));
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }}
+
+    for (let y = 38; y <= 118; y += 16) {{
+      svg.appendChild(el("line", {{ x1: 24, y1: y, x2: 488, y2: y, stroke: "#cbd5e1" }}));
+    }}
+
+    if (!notes.length) {{
+      summaryNode.textContent = `${{title}}: no pitched notes.`;
+      svg.appendChild(el("text", {{ x: 24, y: 155, fill: "#64748b", "font-size": 12 }}, "No notes"));
+      return;
+    }}
+
+    const sorted = [...notes].sort((a, b) => a.pitchMidi - b.pitchMidi);
+    const minPitch = sorted[0].pitchMidi;
+    const maxPitch = sorted[sorted.length - 1].pitchMidi;
+    const span = Math.max(1, maxPitch - minPitch);
+    sorted.forEach((note, index) => {{
+      const x = 44 + index * Math.min(34, 420 / Math.max(1, sorted.length - 1));
+      const y = 124 - ((note.pitchMidi - minPitch) / span) * 92;
+      const color = note.staff === 1 ? "#ef4444" : "#2563eb";
+      svg.appendChild(el("circle", {{ cx: x, cy: y, r: 7, fill: color, opacity: "0.88" }}));
+      svg.appendChild(el("text", {{ x: x, y: y - 11, "text-anchor": "middle", "font-size": 10, fill: "#111827" }}, note.pitchName || String(note.pitchMidi)));
+    }});
+  }}
+
+  function drawCurrentMeasure(measureNumber) {{
+    const measure = measureNotes.find((item) => item.measure === Number(measureNumber));
+    if (!measure) return;
+    const unique = measure.uniqueNotes || [];
+    const pcs = [...new Set(unique.map((note) => note.pitchMidi % 12))].sort((a, b) => a - b);
+    currentMeasureSummary.innerHTML = `
+      <strong>Measure ${{measure.measure}}</strong><br>
+      harmony: ${{measure.harmony || "n/a"}}<br>
+      register: ${{measure.register || "n/a"}} | density: ${{measure.density}}<br>
+      unique notes: ${{unique.map((note) => note.pitchName + note.pitchMidi).join(", ") || "none"}}<br>
+      pitch-class set: ${{pcs.join(", ") || "none"}}
+    `;
+    drawNoteCollection(currentMeasureSvg, measure.notes || [], currentMeasureSummary, `Measure ${{measure.measure}}`);
   }}
 
   async function pollLive() {{
@@ -1023,10 +1138,10 @@ def write_report(output: Path, score_name: str, score: dict[str, Any], events: l
 <div class="grid">{card_html}</div>
 <h2>Annotated Piano Roll</h2>
 <div class="note">Colored vertical bands show harmonic regions, teal arcs show broad phrase groupings, and red arcs mark recurring motivic cells in the upper line.</div>
-{piano_roll_svg(events, harmony, melody, max_measure)}
+{piano_roll_svg(score, events, harmony, melody, max_measure)}
 <h2>Live MuseScore Bridge</h2>
 <div class="note">Open this report in a browser while the MuseScore MCP plugin is running. Use the controls to connect, follow playback, or select notes in MuseScore and see the selected pitch set diagram update here.</div>
-{live_bridge_html(ticks_per_quarter, max_measure, live_bpm)}
+{live_bridge_html(ticks_per_quarter, max_measure, live_bpm, measure_notes_payload(events, harmony, texture, max_measure))}
 <h2>Chord State Machine</h2>
 <div class="note">This graph compresses the piece into recurring harmonic states. It is useful for seeing returns, loops, and common transitions, even when the raw Roman numerals need musical cleanup.</div>
 {chord_state_machine_svg(harmony, max_measure)}
