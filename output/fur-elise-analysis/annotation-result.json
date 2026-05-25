@@ -1,0 +1,1269 @@
+{
+  "status": "success",
+  "result": {
+    "success": true,
+    "message": "Added 180 analysis annotations",
+    "results": [
+      {
+        "success": true,
+        "message": "Staff text added at measure 17, staff 0",
+        "measure": 17,
+        "staff": 0,
+        "text": "H: iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 18, staff 0",
+        "measure": 18,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 19, staff 0",
+        "measure": 19,
+        "staff": 0,
+        "text": "H: V53#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 20, staff 0",
+        "measure": 20,
+        "staff": 0,
+        "text": "H: ib553"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 21, staff 0",
+        "measure": 21,
+        "staff": 0,
+        "text": "H: iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 22, staff 0",
+        "measure": 22,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 23, staff 0",
+        "measure": 23,
+        "staff": 0,
+        "text": "H: III+765#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 24, staff 0",
+        "measure": 24,
+        "staff": 0,
+        "text": "H: i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 25, staff 0",
+        "measure": 25,
+        "staff": 0,
+        "text": "H: bVI7653b2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 26, staff 0",
+        "measure": 26,
+        "staff": 0,
+        "text": "H: bVI7"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 27, staff 0",
+        "measure": 27,
+        "staff": 0,
+        "text": "H: bII#7#64#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 28, staff 0",
+        "measure": 28,
+        "staff": 0,
+        "text": "H: bVI765b432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 29, staff 0",
+        "measure": 29,
+        "staff": 0,
+        "text": "H: bVI5b432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 30, staff 0",
+        "measure": 30,
+        "staff": 0,
+        "text": "H: ivb7653"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 31, staff 0",
+        "measure": 31,
+        "staff": 0,
+        "text": "H: iv7532"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 32, staff 0",
+        "measure": 32,
+        "staff": 0,
+        "text": "H: III76543"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 33, staff 0",
+        "measure": 33,
+        "staff": 0,
+        "text": "H: III765432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 34, staff 0",
+        "measure": 34,
+        "staff": 0,
+        "text": "H: bVI765432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 35, staff 0",
+        "measure": 35,
+        "staff": 0,
+        "text": "H: III765432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 36, staff 0",
+        "measure": 36,
+        "staff": 0,
+        "text": "H: bVI765432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 37, staff 0",
+        "measure": 37,
+        "staff": 0,
+        "text": "H: V6#65#53"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 38, staff 0",
+        "measure": 38,
+        "staff": 0,
+        "text": "H: v4#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 39, staff 0",
+        "measure": 39,
+        "staff": 0,
+        "text": "H: v4#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 40, staff 0",
+        "measure": 40,
+        "staff": 0,
+        "text": "H: bbvi2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 41, staff 0",
+        "measure": 41,
+        "staff": 0,
+        "text": "H: iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 42, staff 0",
+        "measure": 42,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 43, staff 0",
+        "measure": 43,
+        "staff": 0,
+        "text": "H: V53#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 44, staff 0",
+        "measure": 44,
+        "staff": 0,
+        "text": "H: ib553"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 45, staff 0",
+        "measure": 45,
+        "staff": 0,
+        "text": "H: iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 46, staff 0",
+        "measure": 46,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 47, staff 0",
+        "measure": 47,
+        "staff": 0,
+        "text": "H: III+765#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 48, staff 0",
+        "measure": 48,
+        "staff": 0,
+        "text": "H: i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 49, staff 0",
+        "measure": 49,
+        "staff": 0,
+        "text": "H: III543"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 50, staff 0",
+        "measure": 50,
+        "staff": 0,
+        "text": "H: v7653"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 51, staff 0",
+        "measure": 51,
+        "staff": 0,
+        "text": "H: i543"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 52, staff 0",
+        "measure": 52,
+        "staff": 0,
+        "text": "H: v5"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 53, staff 0",
+        "measure": 53,
+        "staff": 0,
+        "text": "H: bbvi2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 54, staff 0",
+        "measure": 54,
+        "staff": 0,
+        "text": "H: bbvi2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 55, staff 0",
+        "measure": 55,
+        "staff": 0,
+        "text": "H: iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 56, staff 0",
+        "measure": 56,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 57, staff 0",
+        "measure": 57,
+        "staff": 0,
+        "text": "H: V53#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 58, staff 0",
+        "measure": 58,
+        "staff": 0,
+        "text": "H: ib553"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 59, staff 0",
+        "measure": 59,
+        "staff": 0,
+        "text": "H: iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 60, staff 0",
+        "measure": 60,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 61, staff 0",
+        "measure": 61,
+        "staff": 0,
+        "text": "H: III+765#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 62, staff 0",
+        "measure": 62,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 63, staff 0",
+        "measure": 63,
+        "staff": 0,
+        "text": "H: I75#3b2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 64, staff 0",
+        "measure": 64,
+        "staff": 0,
+        "text": "H: iv654#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 65, staff 0",
+        "measure": 65,
+        "staff": 0,
+        "text": "H: ivb864"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 66, staff 0",
+        "measure": 66,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 67, staff 0",
+        "measure": 67,
+        "staff": 0,
+        "text": "H: ii\u00f876532"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 68, staff 0",
+        "measure": 68,
+        "staff": 0,
+        "text": "H: vio64#2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 69, staff 0",
+        "measure": 69,
+        "staff": 0,
+        "text": "H: i7654#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 70, staff 0",
+        "measure": 70,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 71, staff 0",
+        "measure": 71,
+        "staff": 0,
+        "text": "H: I75#3b2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 72, staff 0",
+        "measure": 72,
+        "staff": 0,
+        "text": "H: iv654#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 73, staff 0",
+        "measure": 73,
+        "staff": 0,
+        "text": "H: iv64"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 74, staff 0",
+        "measure": 74,
+        "staff": 0,
+        "text": "H: bII"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 75, staff 0",
+        "measure": 75,
+        "staff": 0,
+        "text": "H: iii65b432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 76, staff 0",
+        "measure": 76,
+        "staff": 0,
+        "text": "H: bII#7#5#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 77, staff 0",
+        "measure": 77,
+        "staff": 0,
+        "text": "H: #vo64b3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 78, staff 0",
+        "measure": 78,
+        "staff": 0,
+        "text": "H: i6"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 79, staff 0",
+        "measure": 79,
+        "staff": 0,
+        "text": "H: V"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 80, staff 0",
+        "measure": 80,
+        "staff": 0,
+        "text": "H: i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 81, staff 0",
+        "measure": 81,
+        "staff": 0,
+        "text": "H: i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 82, staff 0",
+        "measure": 82,
+        "staff": 0,
+        "text": "H: i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 83, staff 0",
+        "measure": 83,
+        "staff": 0,
+        "text": "H: i7#76#6b5543b2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 84, staff 0",
+        "measure": 84,
+        "staff": 0,
+        "text": "H: bbVII65#543#32#2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 85, staff 0",
+        "measure": 85,
+        "staff": 0,
+        "text": "H: iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 86, staff 0",
+        "measure": 86,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 87, staff 0",
+        "measure": 87,
+        "staff": 0,
+        "text": "H: V53#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 88, staff 0",
+        "measure": 88,
+        "staff": 0,
+        "text": "H: ib553"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 89, staff 0",
+        "measure": 89,
+        "staff": 0,
+        "text": "H: iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 90, staff 0",
+        "measure": 90,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 91, staff 0",
+        "measure": 91,
+        "staff": 0,
+        "text": "H: III+765#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 92, staff 0",
+        "measure": 92,
+        "staff": 0,
+        "text": "H: i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 93, staff 0",
+        "measure": 93,
+        "staff": 0,
+        "text": "H: III543"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 94, staff 0",
+        "measure": 94,
+        "staff": 0,
+        "text": "H: v7653"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 95, staff 0",
+        "measure": 95,
+        "staff": 0,
+        "text": "H: i543"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 96, staff 0",
+        "measure": 96,
+        "staff": 0,
+        "text": "H: v5"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 97, staff 0",
+        "measure": 97,
+        "staff": 0,
+        "text": "H: bbvi2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 98, staff 0",
+        "measure": 98,
+        "staff": 0,
+        "text": "H: bbvi2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 99, staff 0",
+        "measure": 99,
+        "staff": 0,
+        "text": "H: iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 100, staff 0",
+        "measure": 100,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 101, staff 0",
+        "measure": 101,
+        "staff": 0,
+        "text": "H: V53#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 102, staff 0",
+        "measure": 102,
+        "staff": 0,
+        "text": "H: ib553"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 103, staff 0",
+        "measure": 103,
+        "staff": 0,
+        "text": "H: iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 104, staff 0",
+        "measure": 104,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 105, staff 0",
+        "measure": 105,
+        "staff": 0,
+        "text": "H: III+765#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 106, staff 0",
+        "measure": 106,
+        "staff": 0,
+        "text": "H: i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 17, staff 0",
+        "measure": 17,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 18, staff 0",
+        "measure": 18,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 19, staff 0",
+        "measure": 19,
+        "staff": 0,
+        "text": "FG: upper B4, bass E2; likely prolongation of V53#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 20, staff 0",
+        "measure": 20,
+        "staff": 0,
+        "text": "FG: upper E5, bass A2; likely prolongation of ib553"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 21, staff 0",
+        "measure": 21,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 22, staff 0",
+        "measure": 22,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 23, staff 0",
+        "measure": 23,
+        "staff": 0,
+        "text": "FG: upper C5, bass E2; likely prolongation of III+765#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 24, staff 0",
+        "measure": 24,
+        "staff": 0,
+        "text": "FG: upper D5, bass A2; likely prolongation of i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 25, staff 0",
+        "measure": 25,
+        "staff": 0,
+        "text": "FG: upper C5, bass A2; likely prolongation of bVI7653b2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 26, staff 0",
+        "measure": 26,
+        "staff": 0,
+        "text": "FG: upper F5, bass F3; likely prolongation of bVI7"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 27, staff 0",
+        "measure": 27,
+        "staff": 0,
+        "text": "FG: upper Bb5, bass F3; likely prolongation of bII#7#64#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 28, staff 0",
+        "measure": 28,
+        "staff": 0,
+        "text": "FG: upper A5, bass F3; likely prolongation of bVI765b432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 29, staff 0",
+        "measure": 29,
+        "staff": 0,
+        "text": "FG: upper Bb4, bass F3; likely prolongation of bVI5b432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 30, staff 0",
+        "measure": 30,
+        "staff": 0,
+        "text": "FG: upper Eb5, bass F3; likely prolongation of ivb7653"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 31, staff 0",
+        "measure": 31,
+        "staff": 0,
+        "text": "FG: upper F5, bass D3; likely prolongation of iv7532"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 32, staff 0",
+        "measure": 32,
+        "staff": 0,
+        "text": "FG: upper D5, bass G3; likely prolongation of III76543"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 33, staff 0",
+        "measure": 33,
+        "staff": 0,
+        "text": "FG: upper G5, bass C4; likely prolongation of III765432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 34, staff 0",
+        "measure": 34,
+        "staff": 0,
+        "text": "FG: upper C6, bass F3; likely prolongation of bVI765432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 35, staff 0",
+        "measure": 35,
+        "staff": 0,
+        "text": "FG: upper G5, bass C4; likely prolongation of III765432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 36, staff 0",
+        "measure": 36,
+        "staff": 0,
+        "text": "FG: upper C6, bass F3; likely prolongation of bVI765432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 37, staff 0",
+        "measure": 37,
+        "staff": 0,
+        "text": "FG: upper F5, bass Ab3; likely prolongation of V6#65#53"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 38, staff 0",
+        "measure": 38,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of v4#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 39, staff 0",
+        "measure": 39,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of v4#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 40, staff 0",
+        "measure": 40,
+        "staff": 0,
+        "text": "FG: upper E5, bass Eb5; likely prolongation of bbvi2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 41, staff 0",
+        "measure": 41,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 42, staff 0",
+        "measure": 42,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 43, staff 0",
+        "measure": 43,
+        "staff": 0,
+        "text": "FG: upper B4, bass E2; likely prolongation of V53#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 44, staff 0",
+        "measure": 44,
+        "staff": 0,
+        "text": "FG: upper E5, bass A2; likely prolongation of ib553"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 45, staff 0",
+        "measure": 45,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 46, staff 0",
+        "measure": 46,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 47, staff 0",
+        "measure": 47,
+        "staff": 0,
+        "text": "FG: upper C5, bass E2; likely prolongation of III+765#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 48, staff 0",
+        "measure": 48,
+        "staff": 0,
+        "text": "FG: upper D5, bass A2; likely prolongation of i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 49, staff 0",
+        "measure": 49,
+        "staff": 0,
+        "text": "FG: upper F5, bass C3; likely prolongation of III543"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 50, staff 0",
+        "measure": 50,
+        "staff": 0,
+        "text": "FG: upper E5, bass G2; likely prolongation of v7653"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 51, staff 0",
+        "measure": 51,
+        "staff": 0,
+        "text": "FG: upper D5, bass A2; likely prolongation of i543"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 52, staff 0",
+        "measure": 52,
+        "staff": 0,
+        "text": "FG: upper E5, bass E2; likely prolongation of v5"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 53, staff 0",
+        "measure": 53,
+        "staff": 0,
+        "text": "FG: upper E6, bass Eb5; likely prolongation of bbvi2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 54, staff 0",
+        "measure": 54,
+        "staff": 0,
+        "text": "FG: upper E5, bass Eb5; likely prolongation of bbvi2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 55, staff 0",
+        "measure": 55,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 56, staff 0",
+        "measure": 56,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 57, staff 0",
+        "measure": 57,
+        "staff": 0,
+        "text": "FG: upper B4, bass E2; likely prolongation of V53#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 58, staff 0",
+        "measure": 58,
+        "staff": 0,
+        "text": "FG: upper E5, bass A2; likely prolongation of ib553"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 59, staff 0",
+        "measure": 59,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 60, staff 0",
+        "measure": 60,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 61, staff 0",
+        "measure": 61,
+        "staff": 0,
+        "text": "FG: upper C5, bass E2; likely prolongation of III+765#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 62, staff 0",
+        "measure": 62,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 63, staff 0",
+        "measure": 63,
+        "staff": 0,
+        "text": "FG: upper C#5, bass A2; likely prolongation of I75#3b2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 64, staff 0",
+        "measure": 64,
+        "staff": 0,
+        "text": "FG: upper F5, bass A2; likely prolongation of iv654#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 65, staff 0",
+        "measure": 65,
+        "staff": 0,
+        "text": "FG: upper F5, bass A2; likely prolongation of ivb864"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 66, staff 0",
+        "measure": 66,
+        "staff": 0,
+        "text": "FG: upper E5, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 67, staff 0",
+        "measure": 67,
+        "staff": 0,
+        "text": "FG: upper D5, bass D2; likely prolongation of ii\u00f876532"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 68, staff 0",
+        "measure": 68,
+        "staff": 0,
+        "text": "FG: upper A4, bass Eb2; likely prolongation of vio64#2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 69, staff 0",
+        "measure": 69,
+        "staff": 0,
+        "text": "FG: upper C5, bass E2; likely prolongation of i7654#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 70, staff 0",
+        "measure": 70,
+        "staff": 0,
+        "text": "FG: upper A4, bass A1; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 71, staff 0",
+        "measure": 71,
+        "staff": 0,
+        "text": "FG: upper C#5, bass A2; likely prolongation of I75#3b2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 72, staff 0",
+        "measure": 72,
+        "staff": 0,
+        "text": "FG: upper F5, bass A2; likely prolongation of iv654#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 73, staff 0",
+        "measure": 73,
+        "staff": 0,
+        "text": "FG: upper F5, bass A2; likely prolongation of iv64"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 74, staff 0",
+        "measure": 74,
+        "staff": 0,
+        "text": "FG: upper F5, bass Bb2; likely prolongation of bII"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 75, staff 0",
+        "measure": 75,
+        "staff": 0,
+        "text": "FG: upper Eb5, bass Bb2; likely prolongation of iii65b432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 76, staff 0",
+        "measure": 76,
+        "staff": 0,
+        "text": "FG: upper Bb4, bass Bb2; likely prolongation of bII#7#5#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 77, staff 0",
+        "measure": 77,
+        "staff": 0,
+        "text": "FG: upper Ab4, bass B2; likely prolongation of #vo64b3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 78, staff 0",
+        "measure": 78,
+        "staff": 0,
+        "text": "FG: upper A4, bass C3; likely prolongation of i6"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 79, staff 0",
+        "measure": 79,
+        "staff": 0,
+        "text": "FG: upper B4, bass E3; likely prolongation of V"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 80, staff 0",
+        "measure": 80,
+        "staff": 0,
+        "text": "FG: upper E5, bass A1; likely prolongation of i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 81, staff 0",
+        "measure": 81,
+        "staff": 0,
+        "text": "FG: upper E6, bass A3; likely prolongation of i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 82, staff 0",
+        "measure": 82,
+        "staff": 0,
+        "text": "FG: upper E6, bass A3; likely prolongation of i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 83, staff 0",
+        "measure": 83,
+        "staff": 0,
+        "text": "FG: upper F#6, bass A3; likely prolongation of i7#76#6b5543b2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 84, staff 0",
+        "measure": 84,
+        "staff": 0,
+        "text": "FG: upper C#6, bass F5; likely prolongation of bbVII65#543#32#2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 85, staff 0",
+        "measure": 85,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 86, staff 0",
+        "measure": 86,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 87, staff 0",
+        "measure": 87,
+        "staff": 0,
+        "text": "FG: upper B4, bass E2; likely prolongation of V53#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 88, staff 0",
+        "measure": 88,
+        "staff": 0,
+        "text": "FG: upper E5, bass A2; likely prolongation of ib553"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 89, staff 0",
+        "measure": 89,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 90, staff 0",
+        "measure": 90,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 91, staff 0",
+        "measure": 91,
+        "staff": 0,
+        "text": "FG: upper C5, bass E2; likely prolongation of III+765#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 92, staff 0",
+        "measure": 92,
+        "staff": 0,
+        "text": "FG: upper D5, bass A2; likely prolongation of i5432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 93, staff 0",
+        "measure": 93,
+        "staff": 0,
+        "text": "FG: upper F5, bass C3; likely prolongation of III543"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 94, staff 0",
+        "measure": 94,
+        "staff": 0,
+        "text": "FG: upper E5, bass G2; likely prolongation of v7653"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 95, staff 0",
+        "measure": 95,
+        "staff": 0,
+        "text": "FG: upper D5, bass A2; likely prolongation of i543"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 96, staff 0",
+        "measure": 96,
+        "staff": 0,
+        "text": "FG: upper E5, bass E2; likely prolongation of v5"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 97, staff 0",
+        "measure": 97,
+        "staff": 0,
+        "text": "FG: upper E6, bass Eb5; likely prolongation of bbvi2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 98, staff 0",
+        "measure": 98,
+        "staff": 0,
+        "text": "FG: upper E5, bass Eb5; likely prolongation of bbvi2"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 99, staff 0",
+        "measure": 99,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 100, staff 0",
+        "measure": 100,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 101, staff 0",
+        "measure": 101,
+        "staff": 0,
+        "text": "FG: upper B4, bass E2; likely prolongation of V53#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 102, staff 0",
+        "measure": 102,
+        "staff": 0,
+        "text": "FG: upper E5, bass A2; likely prolongation of ib553"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 103, staff 0",
+        "measure": 103,
+        "staff": 0,
+        "text": "FG: upper E5, bass B4; likely prolongation of iiib4432"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 104, staff 0",
+        "measure": 104,
+        "staff": 0,
+        "text": "FG: upper A4, bass A2; likely prolongation of i"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 105, staff 0",
+        "measure": 105,
+        "staff": 0,
+        "text": "FG: upper C5, bass E2; likely prolongation of III+765#3"
+      },
+      {
+        "success": true,
+        "message": "Staff text added at measure 106, staff 0",
+        "measure": 106,
+        "staff": 0,
+        "text": "FG: upper A4, bass A1; likely prolongation of i"
+      }
+    ]
+  }
+}

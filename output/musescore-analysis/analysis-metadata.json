@@ -1,0 +1,11 @@
+{
+  "score_name": "Well-Tempered_Clavier_1_WIP-Piano_section3_vertical_analysis.musicxml",
+  "generated_at": "2026-05-24T18:51:10",
+  "source": "live MuseScore MCP WebSocket",
+  "output_dir": "output/musescore-analysis",
+  "measures": 38,
+  "staves": 3,
+  "events": 1221,
+  "ticks_per_quarter": 480.0,
+  "inferred_key": "c minor"
+}

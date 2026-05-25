@@ -1,0 +1,200 @@
+[
+  {
+    "measure": 1,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: i5432"
+  },
+  {
+    "measure": 2,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: iv654#3"
+  },
+  {
+    "measure": 3,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: i#765432"
+  },
+  {
+    "measure": 4,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: i5432"
+  },
+  {
+    "measure": 5,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: bVI7653"
+  },
+  {
+    "measure": 6,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: II#65#4#32"
+  },
+  {
+    "measure": 7,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: v#76#53"
+  },
+  {
+    "measure": 8,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: I65#432"
+  },
+  {
+    "measure": 9,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: ##iiibb8b663"
+  },
+  {
+    "measure": 10,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: ##iii6bb5b532"
+  },
+  {
+    "measure": 11,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: III7653"
+  },
+  {
+    "measure": 12,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: ii\u00f865432"
+  },
+  {
+    "measure": 13,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: bVII76532"
+  },
+  {
+    "measure": 14,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: III5432"
+  },
+  {
+    "measure": 15,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: IV65#432"
+  },
+  {
+    "measure": 16,
+    "staff": 0,
+    "kind": "staff",
+    "text": "H: iiob77532"
+  },
+  {
+    "measure": 1,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper C5, bass C3; likely prolongation of i5432"
+  },
+  {
+    "measure": 2,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper Ab4, bass C3; likely prolongation of iv654#3"
+  },
+  {
+    "measure": 3,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper B4, bass C3; likely prolongation of i#765432"
+  },
+  {
+    "measure": 4,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper C5, bass C3; likely prolongation of i5432"
+  },
+  {
+    "measure": 5,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper Eb5, bass C3; likely prolongation of bVI7653"
+  },
+  {
+    "measure": 6,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper D5, bass C3; likely prolongation of II#65#4#32"
+  },
+  {
+    "measure": 7,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper D5, bass Bb2; likely prolongation of v#76#53"
+  },
+  {
+    "measure": 8,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper C5, bass Bb2; likely prolongation of I65#432"
+  },
+  {
+    "measure": 9,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper C5, bass Ab2; likely prolongation of ##iiibb8b663"
+  },
+  {
+    "measure": 10,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper Bb4, bass Ab2; likely prolongation of ##iii6bb5b532"
+  },
+  {
+    "measure": 11,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper Bb4, bass G2; likely prolongation of III7653"
+  },
+  {
+    "measure": 12,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper Ab4, bass C3; likely prolongation of ii\u00f865432"
+  },
+  {
+    "measure": 13,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper Ab4, bass D3; likely prolongation of bVII76532"
+  },
+  {
+    "measure": 14,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper G4, bass Eb3; likely prolongation of III5432"
+  },
+  {
+    "measure": 15,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper Eb4, bass Eb3; likely prolongation of IV65#432"
+  },
+  {
+    "measure": 16,
+    "staff": 0,
+    "kind": "staff",
+    "text": "FG: upper Eb4, bass D3; likely prolongation of iiob77532"
+  },
+  {
+    "measure": 1,
+    "staff": 0,
+    "kind": "staff",
+    "text": "Motif x intervals [-1, 1, -5] repeats 14x"
+  }
+]

@@ -67,6 +67,9 @@ MuseScore {
             case "addRest":                 return addRest(command.params);
             case "addTuplet":               return addTuplet(command.params);
             case "addLyrics":               return addLyrics(command.params);
+            case "addStaffText":            return addStaffText(command.params);
+            case "addSystemText":           return addSystemText(command.params);
+            case "annotateAnalysisBatch":   return annotateAnalysisBatch(command.params);
 
             // Measures
             case "appendMeasure":           return appendMeasure(command.params);
@@ -283,7 +286,8 @@ MuseScore {
             "getScore", "addNote", "addRest", "addTuplet", "appendMeasure", "deleteSelection",
             "getCursorInfo", "goToMeasure", "nextElement", "prevElement", "nextStaff", "prevStaff",
             "selectCurrentMeasure", "processSequence", "insertMeasure", "goToFinalMeasure",
-            "goToBeginningOfScore", "setTimeSignature", "addLyrics", "addInstrument",    
+            "goToBeginningOfScore", "setTimeSignature", "addLyrics", "addStaffText",
+            "addSystemText", "annotateAnalysisBatch", "addInstrument",
             "setStaffMute", "setInstrumentSound", "setTempo"
         ];
 
@@ -892,6 +896,119 @@ MuseScore {
                 currentSelection: selectionState
             };
         });
+    }
+
+    function moveCursorToMeasureStaff(measure, staff) {
+        var score = getScoreSummary();
+        if (measure < 1 || measure > score.measures.length) {
+            return { error: "Invalid measure number: " + measure };
+        }
+
+        var staffIdx = staff || 0;
+        if (staffIdx < 0 || staffIdx >= curScore.nstaves) {
+            return { error: "Invalid staff index: " + staffIdx };
+        }
+
+        var startTick = score.measures[measure - 1].startTick;
+        var cursor = createCursor({
+            startTick: startTick,
+            startStaff: staffIdx
+        });
+        cursor.rewindToTick(startTick);
+        cursor.staffIdx = staffIdx;
+
+        return {
+            cursor: cursor,
+            startTick: startTick,
+            staff: staffIdx
+        };
+    }
+
+    function addStaffText(params) {
+        var validation = validateParams(params, ["measure", "text"]);
+        if (!validation.valid) return validation;
+
+        var moved = moveCursorToMeasureStaff(params.measure, params.staff || 0);
+        if (moved.error) return moved;
+
+        return executeWithUndo(function() {
+            if (typeof moved.cursor.putStaffText === "function") {
+                moved.cursor.putStaffText(params.text);
+            } else {
+                var text = newElement(Element.STAFF_TEXT);
+                text.text = params.text;
+                moved.cursor.add(text);
+            }
+
+            curScore.selection.clear();
+            curScore.selection.selectRange(moved.startTick, moved.startTick + 1, moved.staff, moved.staff + 1);
+
+            return {
+                success: true,
+                message: "Staff text added at measure " + params.measure + ", staff " + moved.staff,
+                measure: params.measure,
+                staff: moved.staff,
+                text: params.text
+            };
+        });
+    }
+
+    function addSystemText(params) {
+        var validation = validateParams(params, ["measure", "text"]);
+        if (!validation.valid) return validation;
+
+        var moved = moveCursorToMeasureStaff(params.measure, 0);
+        if (moved.error) return moved;
+
+        return executeWithUndo(function() {
+            var text = null;
+            try {
+                text = newElement(Element.SYSTEM_TEXT);
+            } catch (e) {
+                text = newElement(Element.STAFF_TEXT);
+            }
+
+            text.text = params.text;
+            moved.cursor.add(text);
+
+            curScore.selection.clear();
+            curScore.selection.selectRange(moved.startTick, moved.startTick + 1, 0, 1);
+
+            return {
+                success: true,
+                message: "System text added at measure " + params.measure,
+                measure: params.measure,
+                staff: 0,
+                text: params.text
+            };
+        });
+    }
+
+    function annotateAnalysisBatch(params) {
+        if (!params.annotations || !Array.isArray(params.annotations)) {
+            return { error: "annotations must be an array" };
+        }
+
+        var results = [];
+        for (var i = 0; i < params.annotations.length; i++) {
+            var ann = params.annotations[i];
+            var kind = ann.kind || "staff";
+            var response = kind === "system" ? addSystemText(ann) : addStaffText(ann);
+            results.push(response);
+
+            if (response && response.error) {
+                return {
+                    error: "Annotation failed at index " + i + ": " + response.error,
+                    results: results
+                };
+            }
+        }
+
+        return {
+            success: true,
+            message: "Added " + results.length + " analysis annotations",
+            results: results
+        };
     }
 
     // ========================================

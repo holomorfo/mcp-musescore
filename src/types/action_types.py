@@ -50,6 +50,36 @@ class addLyricsAction(TypedDict):
     params: addLyricsParams
 
 
+class addStaffTextParams(TypedDict):
+    measure: int
+    staff: int
+    text: str
+
+
+class addStaffTextAction(TypedDict):
+    action: Literal["addStaffText"]
+    params: addStaffTextParams
+
+
+class addSystemTextParams(TypedDict):
+    measure: int
+    text: str
+
+
+class addSystemTextAction(TypedDict):
+    action: Literal["addSystemText"]
+    params: addSystemTextParams
+
+
+class annotateAnalysisBatchParams(TypedDict):
+    annotations: List[Dict[str, Any]]
+
+
+class annotateAnalysisBatchAction(TypedDict):
+    action: Literal["annotateAnalysisBatch"]
+    params: annotateAnalysisBatchParams
+
+
 class addInstrumentParams(TypedDict):
     instrumentId: str
 
@@ -160,7 +190,8 @@ class prevStaffAction(TypedDict):
 
 ActionSequence = List[
     getScoreAction | addNoteAction | addRestAction | addTupletAction | 
-    addLyricsAction | addInstrumentAction | setStaffMuteAction | 
+    addLyricsAction | addStaffTextAction | addSystemTextAction |
+    annotateAnalysisBatchAction | addInstrumentAction | setStaffMuteAction |
     setInstrumentSoundAction | appendMeasureAction | deleteSelectionAction | 
     getCursorInfoAction | goToMeasureAction | nextElementAction | 
     prevElementAction | selectCurrentMeasureAction | insertMeasureAction | 
