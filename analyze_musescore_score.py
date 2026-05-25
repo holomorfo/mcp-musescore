@@ -416,10 +416,205 @@ def piano_roll_svg(events: list[Event], harmony: list[dict[str, Any]], melody: d
     </g>
     """
     return (
-        f'<div class="svg-scroll"><svg viewBox="0 0 {width} {height}" width="{width}" '
+        f'<div class="svg-scroll"><svg id="piano-roll-svg" data-max-measure="{max_measure}" '
+        f'data-width="{width}" data-height="{height}" data-left="50" data-top="56" '
+        f'data-bottom="{bottom}" viewBox="0 0 {width} {height}" width="{width}" '
         f'height="{height}" role="img">{defs}{legend}{"".join(zones)}{"".join(phrase_arcs)}'
-        f'{"".join(grid)}{"".join(rects)}{"".join(motif_paths)}</svg></div>'
+        f'{"".join(grid)}{"".join(rects)}{"".join(motif_paths)}'
+        f'<g id="live-playhead" opacity="0"><line x1="50" y1="48" x2="50" y2="{bottom}" '
+        f'stroke="#111827" stroke-width="3"/><rect x="54" y="58" width="132" height="30" rx="5" '
+        f'fill="#111827" opacity="0.86"/><text id="live-playhead-label" x="62" y="78" '
+        f'font-size="13" fill="#fff">m1 b1</text></g></svg></div>'
     )
+
+
+def live_bridge_html(ticks_per_quarter: float, max_measure: int) -> str:
+    return f"""
+<div class="live-panel">
+  <div class="live-controls">
+    <button type="button" id="live-connect">Connect live</button>
+    <button type="button" id="live-start">Start tracking from selection</button>
+    <button type="button" id="live-toggle">Play/Pause MuseScore</button>
+    <button type="button" id="live-stop">Stop tracking</button>
+    <label>BPM <input id="live-bpm" type="number" value="120" min="20" max="300" step="1"></label>
+    <span id="live-status">Not connected</span>
+  </div>
+  <div class="live-grid">
+    <section>
+      <h3>Playback Follow</h3>
+      <p id="live-position">No live position yet.</p>
+      <p class="small">If MuseScore exposes a real playback cursor, the report follows it. Otherwise the bridge uses a synchronized clock started from the current selection.</p>
+    </section>
+    <section>
+      <h3>Selected Notes</h3>
+      <div id="selected-notes-summary">Select notes or a range in MuseScore.</div>
+      <svg id="selected-notes-diagram" viewBox="0 0 420 160" width="100%" height="160" role="img"></svg>
+    </section>
+  </div>
+</div>
+<script>
+(function () {{
+  const ticksPerQuarter = {ticks_per_quarter};
+  const maxMeasure = {max_measure};
+  const statusEl = document.getElementById("live-status");
+  const positionEl = document.getElementById("live-position");
+  const summaryEl = document.getElementById("selected-notes-summary");
+  const notesSvg = document.getElementById("selected-notes-diagram");
+  const pianoSvg = document.getElementById("piano-roll-svg");
+  const playhead = document.getElementById("live-playhead");
+  const playheadLabel = document.getElementById("live-playhead-label");
+  const bpmInput = document.getElementById("live-bpm");
+  let ws = null;
+  let requestId = 1;
+  let polling = null;
+
+  function setStatus(text, ok) {{
+    statusEl.textContent = text;
+    statusEl.className = ok ? "ok" : "warn";
+  }}
+
+  function connect() {{
+    if (ws && ws.readyState === WebSocket.OPEN) return Promise.resolve();
+    return new Promise((resolve, reject) => {{
+      ws = new WebSocket("ws://localhost:8765");
+      ws.onopen = () => {{
+        setStatus("Connected to MuseScore MCP", true);
+        if (!polling) polling = setInterval(pollLive, 180);
+        resolve();
+      }};
+      ws.onerror = () => {{
+        setStatus("Could not connect to ws://localhost:8765", false);
+        reject(new Error("websocket error"));
+      }};
+      ws.onclose = () => {{
+        setStatus("Disconnected", false);
+        if (polling) clearInterval(polling);
+        polling = null;
+      }};
+    }});
+  }}
+
+  function send(action, params) {{
+    return connect().then(() => new Promise((resolve, reject) => {{
+      const id = requestId++;
+      const handler = (event) => {{
+        let payload;
+        try {{ payload = JSON.parse(event.data); }} catch (error) {{ return; }}
+        ws.removeEventListener("message", handler);
+        if (payload.status === "error") reject(new Error(payload.message || "MCP error"));
+        else resolve(payload.result);
+      }};
+      ws.addEventListener("message", handler);
+      ws.send(JSON.stringify({{ id, action, params: params || {{}} }}));
+    }}));
+  }}
+
+  function tickToX(tick) {{
+    const width = Number(pianoSvg.dataset.width);
+    const left = Number(pianoSvg.dataset.left);
+    const xScale = (width - 80) / (maxMeasure * 4);
+    return left + (tick / ticksPerQuarter) * xScale;
+  }}
+
+  function updatePlayhead(position) {{
+    if (!position || position.tick === undefined) return;
+    const x = tickToX(position.tick);
+    const bottom = Number(pianoSvg.dataset.bottom);
+    playhead.setAttribute("opacity", "1");
+    const line = playhead.querySelector("line");
+    const rect = playhead.querySelector("rect");
+    line.setAttribute("x1", x);
+    line.setAttribute("x2", x);
+    line.setAttribute("y2", bottom);
+    rect.setAttribute("x", Math.min(x + 4, Number(pianoSvg.dataset.width) - 145));
+    playheadLabel.setAttribute("x", Math.min(x + 12, Number(pianoSvg.dataset.width) - 137));
+    const beat = Number(position.beat || 1).toFixed(2);
+    playheadLabel.textContent = `m${{position.measure || "?"}} b${{beat}}`;
+    positionEl.textContent = `tick ${{position.tick}} | measure ${{position.measure}} | beat ${{beat}} | source: ${{position.source}}`;
+  }}
+
+  function flattenNotes(selection) {{
+    const notes = [];
+    (selection.elements || []).forEach((el) => {{
+      if (el.pitchMidi !== undefined) {{
+        notes.push({{ pitchMidi: el.pitchMidi, pitchName: el.pitchName || String(el.pitchMidi) }});
+      }}
+      (el.notes || []).forEach((note) => notes.push(note));
+    }});
+    return notes.filter((note) => note.pitchMidi !== undefined);
+  }}
+
+  function drawSelectedNotes(selection) {{
+    const notes = flattenNotes(selection);
+    while (notesSvg.firstChild) notesSvg.removeChild(notesSvg.firstChild);
+    const ns = "http://www.w3.org/2000/svg";
+    function el(name, attrs, text) {{
+      const node = document.createElementNS(ns, name);
+      Object.entries(attrs || {{}}).forEach(([key, value]) => node.setAttribute(key, value));
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }}
+
+    for (let y = 36; y <= 116; y += 16) {{
+      notesSvg.appendChild(el("line", {{ x1: 24, y1: y, x2: 396, y2: y, stroke: "#cbd5e1" }}));
+    }}
+
+    if (!notes.length) {{
+      summaryEl.textContent = "Select notes or a range in MuseScore.";
+      notesSvg.appendChild(el("text", {{ x: 24, y: 145, fill: "#64748b", "font-size": 12 }}, "No selected notes"));
+      return;
+    }}
+
+    const sorted = [...notes].sort((a, b) => a.pitchMidi - b.pitchMidi);
+    const minPitch = sorted[0].pitchMidi;
+    const maxPitch = sorted[sorted.length - 1].pitchMidi;
+    const span = Math.max(1, maxPitch - minPitch);
+    const names = sorted.map((note) => `${{note.pitchName || ""}}${{note.pitchMidi}}`);
+    const intervals = sorted.slice(1).map((note, index) => note.pitchMidi - sorted[index].pitchMidi);
+    summaryEl.innerHTML = `
+      <strong>${{notes.length}} note(s)</strong><br>
+      pitches: ${{names.join(", ")}}<br>
+      pitch-class set: ${{[...new Set(sorted.map((note) => note.pitchMidi % 12))].sort((a,b)=>a-b).join(", ")}}<br>
+      stacked intervals: ${{intervals.length ? intervals.join(", ") : "single note"}}
+    `;
+
+    sorted.forEach((note, index) => {{
+      const x = 52 + index * Math.min(52, 300 / Math.max(1, sorted.length - 1));
+      const y = 122 - ((note.pitchMidi - minPitch) / span) * 86;
+      notesSvg.appendChild(el("circle", {{ cx: x, cy: y, r: 9, fill: "#2563eb", opacity: "0.9" }}));
+      notesSvg.appendChild(el("text", {{ x: x, y: y - 14, "text-anchor": "middle", "font-size": 11, fill: "#111827" }}, note.pitchName || String(note.pitchMidi)));
+    }});
+  }}
+
+  function pollLive() {{
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    send("getLivePosition", {{ ticksPerQuarter }}).then(updatePlayhead).catch(() => {{}});
+    send("getSelectedNotes", {{ ticksPerQuarter }}).then(drawSelectedNotes).catch(() => {{}});
+  }}
+
+  document.getElementById("live-connect").addEventListener("click", () => connect().then(pollLive).catch(() => {{}}));
+  document.getElementById("live-start").addEventListener("click", () => {{
+    send("getSelectedNotes", {{ ticksPerQuarter }}).then((selection) => {{
+      return send("startPlaybackTracking", {{
+        tick: selection.startTick || 0,
+        bpm: Number(bpmInput.value || 120),
+        ticksPerQuarter
+      }});
+    }}).then(updatePlayhead).catch((error) => setStatus(error.message, false));
+  }});
+  document.getElementById("live-toggle").addEventListener("click", () => {{
+    send("togglePlayback", {{ bpm: Number(bpmInput.value || 120), ticksPerQuarter }})
+      .then(updatePlayhead)
+      .catch((error) => setStatus(error.message, false));
+  }});
+  document.getElementById("live-stop").addEventListener("click", () => {{
+    send("stopPlaybackTracking", {{ ticksPerQuarter }})
+      .then(updatePlayhead)
+      .catch((error) => setStatus(error.message, false));
+  }});
+}})();
+</script>
+"""
 
 
 def chord_state_machine_svg(harmony: list[dict[str, Any]], max_measure: int) -> str:
@@ -737,7 +932,7 @@ def html_table(rows: list[dict[str, Any]], columns: list[str]) -> str:
     return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>"
 
 
-def write_report(output: Path, score_name: str, score: dict[str, Any], events: list[Event], harmony: list[dict[str, Any]], inferred_key: str, melody: dict[str, Any], texture: list[dict[str, Any]], schenker: list[dict[str, Any]], annotations: list[dict[str, Any]], phrase_data: dict[str, Any]) -> Path:
+def write_report(output: Path, score_name: str, score: dict[str, Any], events: list[Event], ticks_per_quarter: float, harmony: list[dict[str, Any]], inferred_key: str, melody: dict[str, Any], texture: list[dict[str, Any]], schenker: list[dict[str, Any]], annotations: list[dict[str, Any]], phrase_data: dict[str, Any]) -> Path:
     max_measure = score.get("numMeasures", len(harmony))
     report = output / "analysis-report.html"
     css = """
@@ -754,6 +949,14 @@ def write_report(output: Path, score_name: str, score: dict[str, Any], events: l
     .phrase-graph-wrap{margin-top:0}.phrase-detail{border:1px solid #d1d5db;border-radius:8px;padding:12px;background:#fff;position:sticky;top:12px}
     .phrase-detail h3{margin:0 0 8px}.phrase-detail p{margin:8px 0;font-size:13px}
     @media (max-width:900px){.phrase-layout{grid-template-columns:1fr}.phrase-detail{position:static}}
+    .live-panel{border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:14px;margin:12px 0 28px}
+    .live-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+    .live-controls button{border:1px solid #94a3b8;border-radius:6px;background:#f8fafc;padding:7px 10px;cursor:pointer}
+    .live-controls button:hover{background:#e2e8f0}.live-controls input{width:72px}
+    .live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:14px}
+    .small{font-size:12px;color:#64748b}.ok{color:#047857;font-weight:700}.warn{color:#b45309;font-weight:700}
+    #selected-notes-summary{font-size:13px;margin-bottom:8px}
+    @media (max-width:900px){.live-grid{grid-template-columns:1fr}}
     code{background:#f3f4f6;padding:1px 4px;border-radius:4px}
     """
     cards = [
@@ -775,6 +978,9 @@ def write_report(output: Path, score_name: str, score: dict[str, Any], events: l
 <h2>Annotated Piano Roll</h2>
 <div class="note">Colored vertical bands show harmonic regions, teal arcs show broad phrase groupings, and red arcs mark recurring motivic cells in the upper line.</div>
 {piano_roll_svg(events, harmony, melody, max_measure)}
+<h2>Live MuseScore Bridge</h2>
+<div class="note">Open this report in a browser while the MuseScore MCP plugin is running. Use the controls to connect, follow playback, or select notes in MuseScore and see the selected pitch set diagram update here.</div>
+{live_bridge_html(ticks_per_quarter, max_measure)}
 <h2>Chord State Machine</h2>
 <div class="note">This graph compresses the piece into recurring harmonic states. It is useful for seeing returns, loops, and common transitions, even when the raw Roman numerals need musical cleanup.</div>
 {chord_state_machine_svg(harmony, max_measure)}
@@ -844,7 +1050,7 @@ async def main() -> None:
     (args.output_dir / "events.json").write_text(json.dumps([e.__dict__ for e in events], indent=2), encoding="utf-8")
     (args.output_dir / "annotations.json").write_text(json.dumps(annotations, indent=2), encoding="utf-8")
     (args.output_dir / "phrase-groups.json").write_text(json.dumps(phrase_data, indent=2), encoding="utf-8")
-    report = write_report(args.output_dir, score_name, score, events, harmony, inferred_key, melody, texture, schenker, annotations, phrase_data)
+    report = write_report(args.output_dir, score_name, score, events, ticks_per_quarter, harmony, inferred_key, melody, texture, schenker, annotations, phrase_data)
 
     annotation_result = None
     if args.annotate:

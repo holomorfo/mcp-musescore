@@ -14,6 +14,12 @@ MuseScore {
         startTick: 0,
         elements: []
     })
+    property bool livePlaybackRunning: false
+    property int livePlaybackAnchorTick: 0
+    property double livePlaybackAnchorMs: 0
+    property double livePlaybackBpm: 120
+    property double livePlaybackTicksPerQuarter: 480
+    property int selectionSerial: 0
 
     // ========================================
     // WEBSOCKET & MESSAGE PROCESSING
@@ -51,6 +57,11 @@ MuseScore {
 
             // Navigation
             case "getCursorInfo":           return getCursorInfo(command.params);
+            case "getLivePosition":         return getLivePosition(command.params);
+            case "getSelectedNotes":        return getSelectedNotes(command.params);
+            case "startPlaybackTracking":   return startPlaybackTracking(command.params);
+            case "stopPlaybackTracking":    return stopPlaybackTracking(command.params);
+            case "togglePlayback":          return togglePlayback(command.params);
             case "goToMeasure":             return goToMeasure(command.params);
             case "goToFinalMeasure":        return goToFinalMeasure(command.params);
             case "nextElement":             return nextElement(command.params);
@@ -284,7 +295,8 @@ MuseScore {
 
         var validCommands = [
             "getScore", "addNote", "addRest", "addTuplet", "appendMeasure", "deleteSelection",
-            "getCursorInfo", "goToMeasure", "nextElement", "prevElement", "nextStaff", "prevStaff",
+            "getCursorInfo", "getLivePosition", "getSelectedNotes", "startPlaybackTracking",
+            "stopPlaybackTracking", "togglePlayback", "goToMeasure", "nextElement", "prevElement", "nextStaff", "prevStaff",
             "selectCurrentMeasure", "processSequence", "insertMeasure", "goToFinalMeasure",
             "goToBeginningOfScore", "setTimeSignature", "addLyrics", "addStaffText",
             "addSystemText", "annotateAnalysisBatch", "addInstrument",
@@ -389,6 +401,219 @@ MuseScore {
             success: true, 
             currentSelection: selectionState, 
             currentScore: params && params.verbose !== "false" ? getScoreSummary() : null
+        };
+    }
+
+    function currentMs() {
+        return new Date().getTime();
+    }
+
+    function readNumberProperty(obj, name) {
+        try {
+            var value = obj ? obj[name] : undefined;
+            if (typeof value === "number" && isFinite(value)) {
+                return value;
+            }
+        } catch (e) {
+        }
+        return null;
+    }
+
+    function readPlaybackTickCandidate() {
+        if (!curScore) return null;
+
+        var scoreCandidates = [
+            "playPos", "playbackPos", "playbackPosition", "playbackTick",
+            "currentTick", "currentPlaybackTick", "playbackCursorTick"
+        ];
+        for (var i = 0; i < scoreCandidates.length; i++) {
+            var scoreValue = readNumberProperty(curScore, scoreCandidates[i]);
+            if (scoreValue !== null) return scoreValue;
+        }
+
+        var rootCandidates = [
+            "playPos", "playbackPos", "playbackPosition", "playbackTick",
+            "currentTick", "currentPlaybackTick"
+        ];
+        for (var j = 0; j < rootCandidates.length; j++) {
+            var rootValue = readNumberProperty(root, rootCandidates[j]);
+            if (rootValue !== null) return rootValue;
+        }
+
+        return null;
+    }
+
+    function scoreEndTick() {
+        if (!curScore) return 0;
+        try {
+            var cursor = curScore.newCursor();
+            cursor.rewind(2);
+            if (cursor.tick > 0) return cursor.tick;
+        } catch (e) {
+        }
+        try {
+            return curScore.lastSegment ? curScore.lastSegment.tick : 0;
+        } catch (e2) {
+        }
+        return 0;
+    }
+
+    function measureInfoForTick(tick) {
+        if (!curScore) return { measure: 1, beat: 1, startTick: 0, endTick: 0 };
+
+        var cursor = curScore.newCursor();
+        cursor.rewind(0);
+        var startTick = 0;
+        var endTick = scoreEndTick();
+        var measureNo = 1;
+
+        for (var i = 0; i < curScore.nmeasures; i++) {
+            startTick = cursor.tick;
+            var hasNext = cursor.nextMeasure();
+            endTick = hasNext ? cursor.tick : scoreEndTick();
+            if (tick >= startTick && (!hasNext || tick < endTick)) {
+                measureNo = i + 1;
+                break;
+            }
+        }
+
+        var tpq = livePlaybackTicksPerQuarter || division || 480;
+        var beat = ((tick - startTick) / tpq) + 1;
+        return {
+            measure: measureNo,
+            beat: beat,
+            startTick: startTick,
+            endTick: endTick
+        };
+    }
+
+    function getLivePosition(params) {
+        if (!curScore) return { error: "No score open" };
+
+        params = params || {};
+        if (params.ticksPerQuarter) {
+            livePlaybackTicksPerQuarter = params.ticksPerQuarter;
+        }
+
+        var source = "selection";
+        var directTick = readPlaybackTickCandidate();
+        var tick = directTick;
+
+        if (tick !== null) {
+            source = "musescore";
+        } else if (livePlaybackRunning) {
+            var elapsedSeconds = (currentMs() - livePlaybackAnchorMs) / 1000.0;
+            var ticksPerSecond = (livePlaybackBpm / 60.0) * livePlaybackTicksPerQuarter;
+            tick = livePlaybackAnchorTick + Math.round(elapsedSeconds * ticksPerSecond);
+            source = "tracking-clock";
+        } else {
+            syncStateToSelection();
+            tick = selectionState.startTick || 0;
+        }
+
+        var endTick = scoreEndTick();
+        if (endTick > 0 && tick > endTick) {
+            tick = endTick;
+            livePlaybackRunning = false;
+        }
+        if (tick < 0) tick = 0;
+
+        var info = measureInfoForTick(tick);
+        return {
+            success: true,
+            tick: tick,
+            measure: info.measure,
+            beat: info.beat,
+            measureStartTick: info.startTick,
+            measureEndTick: info.endTick,
+            endTick: endTick,
+            running: livePlaybackRunning || directTick !== null,
+            source: source,
+            bpm: livePlaybackBpm,
+            ticksPerQuarter: livePlaybackTicksPerQuarter,
+            selectionSerial: selectionSerial
+        };
+    }
+
+    function startPlaybackTracking(params) {
+        if (!curScore) return { error: "No score open" };
+        params = params || {};
+
+        syncStateToSelection();
+        livePlaybackAnchorTick = params.tick !== undefined ? params.tick : (selectionState.startTick || 0);
+        livePlaybackAnchorMs = currentMs();
+        livePlaybackBpm = params.bpm || livePlaybackBpm || 120;
+        livePlaybackTicksPerQuarter = params.ticksPerQuarter || livePlaybackTicksPerQuarter || division || 480;
+        livePlaybackRunning = true;
+
+        return getLivePosition(params);
+    }
+
+    function stopPlaybackTracking(params) {
+        if (!curScore) return { error: "No score open" };
+        var position = getLivePosition(params || {});
+        livePlaybackRunning = false;
+        livePlaybackAnchorTick = position.tick || 0;
+        livePlaybackAnchorMs = currentMs();
+        return position;
+    }
+
+    function togglePlayback(params) {
+        try {
+            cmd("play");
+        } catch (e) {
+            return { error: e.toString() };
+        }
+
+        if (livePlaybackRunning) {
+            return stopPlaybackTracking(params || {});
+        }
+        return startPlaybackTracking(params || {});
+    }
+
+    function getSelectedNotes(params) {
+        if (!curScore) return { error: "No score open" };
+
+        syncStateToSelection();
+        var selected = [];
+        var rawElements = [];
+
+        try {
+            rawElements = curScore.selection.elements || [];
+        } catch (e) {
+            rawElements = [];
+        }
+
+        for (var i = 0; i < rawElements.length; i++) {
+            var el = rawElements[i];
+            if (!el) continue;
+
+            if (el.name === "Note") {
+                selected.push({
+                    name: "Note",
+                    pitchMidi: el.pitch,
+                    pitchName: getTpcName(el.tpc),
+                    tpc: el.tpc
+                });
+            } else {
+                var processed = processElement(el);
+                if (processed) selected.push(processed);
+            }
+        }
+
+        if (selected.length === 0 && selectionState.elements) {
+            selected = selectionState.elements;
+        }
+
+        return {
+            success: true,
+            serial: selectionSerial,
+            startTick: selectionState.startTick || 0,
+            startStaff: selectionState.startStaff || 0,
+            endStaff: selectionState.endStaff || 1,
+            totalDuration: selectionState.totalDuration || 0,
+            elements: selected,
+            position: getLivePosition(params || {})
         };
     }
 
@@ -1234,6 +1459,17 @@ MuseScore {
     // ========================================
     // INITIALIZATION
     // ========================================
+
+    onScoreStateChanged: {
+        if (state && state.selectionChanged) {
+            selectionSerial++;
+            try {
+                syncStateToSelection();
+            } catch (e) {
+                console.log("Selection sync failed: " + e.toString());
+            }
+        }
+    }
 
     onRun: {
         console.log("Starting MuseScore API Server (Clean Version) on port 8765");

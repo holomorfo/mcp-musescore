@@ -157,6 +157,21 @@ cd /Users/cristianbanuelos/repos/mcp-musescore
 .venv/bin/python analyze_musescore_score.py --output-dir output/musescore-analysis --annotate
 ```
 
+The generated HTML report also includes a live bridge. When the MuseScore MCP
+plugin is running, open the report in a browser and use the `Live MuseScore
+Bridge` controls to:
+
+- connect to `ws://localhost:8765`;
+- move a playhead over the piano roll;
+- start approximate playback tracking from the current selection;
+- toggle MuseScore playback from the report;
+- select notes/ranges in MuseScore and see a selected-note pitch diagram update
+  in the HTML report.
+
+The live bridge requires the updated QML plugin. If `getLivePosition` or
+`getSelectedNotes` returns `Unknown command`, quit and reopen MuseScore, then run
+the `musescore-mcp-websocket` plugin again.
+
 Useful output files:
 
 ```text
@@ -200,6 +215,11 @@ The MuseScore plugin receives matching WebSocket commands:
 addStaffText
 addSystemText
 annotateAnalysisBatch
+getLivePosition
+getSelectedNotes
+startPlaybackTracking
+stopPlaybackTracking
+togglePlayback
 ```
 
 These commands are implemented in both layers:
@@ -245,4 +265,3 @@ If annotations do not appear:
 - Reload plugins or restart MuseScore.
 - Run the plugin again after opening the score.
 - Run the analysis script with `--annotate`.
-
