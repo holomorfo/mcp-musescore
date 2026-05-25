@@ -633,11 +633,18 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: fl
 
   function flattenNotes(selection) {{
     const notes = [];
-    (selection.elements || []).forEach((el) => {{
+    const rawElements = selection && selection.elements ? selection.elements : [];
+    const elements = Array.isArray(rawElements) ? rawElements : Object.values(rawElements);
+    elements.forEach((el) => {{
+      if (!el) return;
       if (el.pitchMidi !== undefined) {{
         notes.push({{ pitchMidi: el.pitchMidi, pitchName: el.pitchName || String(el.pitchMidi) }});
       }}
-      (el.notes || []).forEach((note) => notes.push(note));
+      const rawNotes = el.notes || [];
+      const noteList = Array.isArray(rawNotes) ? rawNotes : Object.values(rawNotes);
+      noteList.forEach((note) => {{
+        if (note && note.pitchMidi !== undefined) notes.push(note);
+      }});
     }});
     return notes.filter((note) => note.pitchMidi !== undefined);
   }}
