@@ -1457,6 +1457,41 @@ MuseScore {
     }
 
     // ========================================
+    // PUSH BROADCAST
+    // ========================================
+
+    function broadcastPosition() {
+        if (clientConnections.length === 0) return;
+        var pos = getLivePosition({});
+        var msg = JSON.stringify({
+            type: "playPosition",
+            measure: pos.measure,
+            tick: pos.tick,
+            beat: pos.beat,
+            running: pos.running,
+            source: pos.source
+        });
+        var live = [];
+        for (var i = 0; i < clientConnections.length; i++) {
+            try {
+                api.websocketserver.send(clientConnections[i], msg);
+                live.push(clientConnections[i]);
+            } catch (e) {
+                console.log("Dropped dead client: " + clientConnections[i]);
+            }
+        }
+        clientConnections = live;
+    }
+
+    Timer {
+        id: positionBroadcastTimer
+        interval: 150
+        running: root.livePlaybackRunning
+        repeat: true
+        onTriggered: root.broadcastPosition()
+    }
+
+    // ========================================
     // INITIALIZATION
     // ========================================
 
@@ -1465,6 +1500,7 @@ MuseScore {
             selectionSerial++;
             try {
                 syncStateToSelection();
+                broadcastPosition();
             } catch (e) {
                 console.log("Selection sync failed: " + e.toString());
             }

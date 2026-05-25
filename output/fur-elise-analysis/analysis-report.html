@@ -29,7 +29,7 @@
 <body>
 <h1>MuseScore Musicological Analysis</h1>
 <p><strong>Analyzed score:</strong> Beethoven_-_Fr_Elise_Bagatelle_No._25_WoO_59.mscz</p>
-<p>Generated 2026-05-24T21:35:25 from the live MuseScore MCP WebSocket.</p>
+<p>Generated 2026-05-24T21:46:06 from the live MuseScore MCP WebSocket.</p>
 <div class="grid"><div class='card'><strong>Score</strong><br>Beethoven_-_Fr_Elise_Bagatelle_No._25_WoO_59.mscz</div><div class='card'><strong>Measures</strong><br>106</div><div class='card'><strong>Staves</strong><br>2</div><div class='card'><strong>Inferred key</strong><br>a minor</div><div class='card'><strong>Melodic ambitus</strong><br>A3 to F#6</div></div>
 <h2>Annotated Piano Roll</h2>
 <div class="note">Colored vertical bands show harmonic regions, teal arcs show broad phrase groupings, and red arcs mark recurring motivic cells in the upper line.</div>
@@ -147,13 +147,18 @@
     logDebug(ok ? "STATUS" : "WARN", text);
   }
 
+  function handlePushPosition(pos) {
+    logDebug("PUSH playPosition", pos);
+    updatePlayhead(pos);
+  }
+
   function connect() {
     if (ws && ws.readyState === WebSocket.OPEN) return Promise.resolve();
     return new Promise((resolve, reject) => {
       ws = new WebSocket("ws://localhost:8765");
       ws.onopen = () => {
         setStatus("Connected to MuseScore MCP", true);
-        if (!polling) polling = setInterval(pollLive, 180);
+        if (!polling) polling = setInterval(pollLive, 400);
         resolve();
       };
       ws.onerror = () => {
@@ -164,6 +169,11 @@
         setStatus("Disconnected", false);
         if (polling) clearInterval(polling);
         polling = null;
+      };
+      ws.onmessage = (event) => {
+        let payload;
+        try { payload = JSON.parse(event.data); } catch (e) { return; }
+        if (payload.type === "playPosition") handlePushPosition(payload);
       };
     });
   }
@@ -184,6 +194,7 @@
           logDebug("BAD JSON", event.data);
           return;
         }
+        if (payload.type) return; // push notification — handled by ws.onmessage
         ws.removeEventListener("message", handler);
         logDebug(`RECV ${action}`, payload);
         if (payload.status === "error") {

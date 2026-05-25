@@ -593,13 +593,18 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: fl
     logDebug(ok ? "STATUS" : "WARN", text);
   }}
 
+  function handlePushPosition(pos) {{
+    logDebug("PUSH playPosition", pos);
+    updatePlayhead(pos);
+  }}
+
   function connect() {{
     if (ws && ws.readyState === WebSocket.OPEN) return Promise.resolve();
     return new Promise((resolve, reject) => {{
       ws = new WebSocket("ws://localhost:8765");
       ws.onopen = () => {{
         setStatus("Connected to MuseScore MCP", true);
-        if (!polling) polling = setInterval(pollLive, 180);
+        if (!polling) polling = setInterval(pollLive, 400);
         resolve();
       }};
       ws.onerror = () => {{
@@ -610,6 +615,11 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: fl
         setStatus("Disconnected", false);
         if (polling) clearInterval(polling);
         polling = null;
+      }};
+      ws.onmessage = (event) => {{
+        let payload;
+        try {{ payload = JSON.parse(event.data); }} catch (e) {{ return; }}
+        if (payload.type === "playPosition") handlePushPosition(payload);
       }};
     }});
   }}
@@ -630,6 +640,7 @@ def live_bridge_html(ticks_per_quarter: float, max_measure: int, default_bpm: fl
           logDebug("BAD JSON", event.data);
           return;
         }}
+        if (payload.type) return; // push notification — handled by ws.onmessage
         ws.removeEventListener("message", handler);
         logDebug(`RECV ${{action}}`, payload);
         if (payload.status === "error") {{
