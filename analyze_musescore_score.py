@@ -76,10 +76,19 @@ def score_display_name(score: dict[str, Any], explicit_name: str | None = None) 
 
 def estimate_ticks_per_quarter(score: dict[str, Any]) -> float:
     measures = score.get("measures", [])
-    if len(measures) >= 2:
-        span = measures[1]["startTick"] - measures[0]["startTick"]
-        if span > 0:
-            return span / 4.0
+    # MuseScore uses 480 ticks per quarter in the exported plugin data. Do not
+    # infer TPQ from the first measure span: pickup measures can be short, as in
+    # Fur Elise, which made the live playback clock run far too slowly.
+    default_tpq = 480.0
+    spans = [
+        int(b.get("startTick", 0)) - int(a.get("startTick", 0))
+        for a, b in zip(measures, measures[1:])
+        if int(b.get("startTick", 0)) > int(a.get("startTick", 0))
+    ]
+    if spans:
+        common_span, _ = Counter(spans).most_common(1)[0]
+        if common_span >= default_tpq:
+            return default_tpq
     durations = [
         el.get("durationTicks", 0)
         for measure in measures[:8]
@@ -87,7 +96,9 @@ def estimate_ticks_per_quarter(score: dict[str, Any]) -> float:
         for el in staff_events
         if el.get("durationTicks", 0) > 0
     ]
-    return min(durations) if durations else 480.0
+    if durations and max(durations) >= default_tpq:
+        return default_tpq
+    return default_tpq
 
 
 def midi_name(midi: int) -> str:
