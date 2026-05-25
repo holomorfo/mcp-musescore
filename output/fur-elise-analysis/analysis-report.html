@@ -20,6 +20,8 @@
     .live-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:14px}
     .small{font-size:12px;color:#64748b}.ok{color:#047857;font-weight:700}.warn{color:#b45309;font-weight:700}
     #selected-notes-summary{font-size:13px;margin-bottom:8px}
+    .circle-message{font-size:13px;font-weight:700;margin:10px 0 6px}.circle-message.stable{color:#047857}.circle-message.ambiguous{color:#b45309}.circle-message.empty{color:#64748b}
+    .circle-summary{font-size:12px;line-height:1.45;color:#334155;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:8px;margin-top:4px}
     .live-debug{margin-top:12px}.live-debug pre{max-height:220px;overflow:auto;background:#0f172a;color:#e2e8f0;border-radius:6px;padding:10px;font-size:11px}
     @media (max-width:900px){.live-grid{grid-template-columns:1fr}}
     code{background:#f3f4f6;padding:1px 4px;border-radius:4px}
@@ -27,7 +29,7 @@
 <body>
 <h1>MuseScore Musicological Analysis</h1>
 <p><strong>Analyzed score:</strong> Beethoven_-_Fr_Elise_Bagatelle_No._25_WoO_59.mscz</p>
-<p>Generated 2026-05-24T21:28:59 from the live MuseScore MCP WebSocket.</p>
+<p>Generated 2026-05-24T21:35:25 from the live MuseScore MCP WebSocket.</p>
 <div class="grid"><div class='card'><strong>Score</strong><br>Beethoven_-_Fr_Elise_Bagatelle_No._25_WoO_59.mscz</div><div class='card'><strong>Measures</strong><br>106</div><div class='card'><strong>Staves</strong><br>2</div><div class='card'><strong>Inferred key</strong><br>a minor</div><div class='card'><strong>Melodic ambitus</strong><br>A3 to F#6</div></div>
 <h2>Annotated Piano Roll</h2>
 <div class="note">Colored vertical bands show harmonic regions, teal arcs show broad phrase groupings, and red arcs mark recurring motivic cells in the upper line.</div>
@@ -68,11 +70,17 @@
       <h3>Selected Notes</h3>
       <div id="selected-notes-summary">Select notes or a range in MuseScore.</div>
       <svg id="selected-notes-diagram" viewBox="0 0 420 160" width="100%" height="160" role="img"></svg>
+      <div id="selected-circle-message" class="circle-message empty">Select notes to project pitch classes on the circle.</div>
+      <svg id="selected-circle-diagram" viewBox="0 0 240 240" width="100%" height="240" role="img"></svg>
+      <div id="selected-circle-summary" class="circle-summary">No pitch classes mapped.</div>
     </section>
     <section>
       <h3>Current Playing Measure</h3>
       <div id="current-measure-summary">Start live tracking to inspect the active measure.</div>
       <svg id="current-measure-diagram" viewBox="0 0 520 180" width="100%" height="180" role="img"></svg>
+      <div id="current-circle-message" class="circle-message empty">Start live tracking to project the active measure.</div>
+      <svg id="current-circle-diagram" viewBox="0 0 240 240" width="100%" height="240" role="img"></svg>
+      <div id="current-circle-summary" class="circle-summary">No pitch classes mapped.</div>
     </section>
   </div>
   <details class="live-debug">
@@ -90,8 +98,14 @@
   const positionEl = document.getElementById("live-position");
   const summaryEl = document.getElementById("selected-notes-summary");
   const notesSvg = document.getElementById("selected-notes-diagram");
+  const selectedCircleMessage = document.getElementById("selected-circle-message");
+  const selectedCircleSvg = document.getElementById("selected-circle-diagram");
+  const selectedCircleSummary = document.getElementById("selected-circle-summary");
   const currentMeasureSummary = document.getElementById("current-measure-summary");
   const currentMeasureSvg = document.getElementById("current-measure-diagram");
+  const currentCircleMessage = document.getElementById("current-circle-message");
+  const currentCircleSvg = document.getElementById("current-circle-diagram");
+  const currentCircleSummary = document.getElementById("current-circle-summary");
   const pianoSvg = document.getElementById("piano-roll-svg");
   const playhead = document.getElementById("live-playhead");
   const playheadLabel = document.getElementById("live-playhead-label");
@@ -103,6 +117,22 @@
   let pollingBusy = false;
   let commandQueue = Promise.resolve();
   const debugLines = [];
+  const pitchClassLabels = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+  const chordPitchClassLabels = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+  const circleOrder = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
+  const chordTemplates = [
+    { quality: "maj", intervals: [0, 4, 7] },
+    { quality: "min", intervals: [0, 3, 7] },
+    { quality: "dim", intervals: [0, 3, 6] },
+    { quality: "aug", intervals: [0, 4, 8] },
+    { quality: "sus2", intervals: [0, 2, 7] },
+    { quality: "sus4", intervals: [0, 5, 7] },
+    { quality: "7", intervals: [0, 4, 7, 10] },
+    { quality: "maj7", intervals: [0, 4, 7, 11] },
+    { quality: "min7", intervals: [0, 3, 7, 10] },
+    { quality: "m7b5", intervals: [0, 3, 6, 10] },
+    { quality: "dim7", intervals: [0, 3, 6, 9] }
+  ];
 
   function logDebug(message, payload) {
     const text = payload === undefined ? message : `${message} ${JSON.stringify(payload).slice(0, 800)}`;
@@ -194,6 +224,166 @@
     drawCurrentMeasure(position.measure);
   }
 
+  function normalizePc(value) {
+    return ((Number(value) % 12) + 12) % 12;
+  }
+
+  function clamp01(value) {
+    return Math.max(0, Math.min(1, value));
+  }
+
+  function scoreChordMatch(intervalSet, template) {
+    const templateSet = new Set(template.intervals);
+    let overlap = 0;
+    intervalSet.forEach((value) => {
+      if (templateSet.has(value)) overlap += 1;
+    });
+    const intervalCount = Math.max(intervalSet.size, 1);
+    const templateCount = Math.max(template.intervals.length, 1);
+    const coverage = overlap / templateCount;
+    const purity = overlap / intervalCount;
+    const sizePenalty = Math.abs(intervalCount - templateCount) * 0.08;
+    return { score: clamp01(0.65 * coverage + 0.35 * purity - sizePenalty), overlap };
+  }
+
+  function estimateChordFromMidi(midiValues) {
+    const pitchClasses = [...new Set((midiValues || [])
+      .filter((midi) => Number.isFinite(Number(midi)))
+      .map((midi) => normalizePc(Number(midi))))].sort((a, b) => a - b);
+    if (!pitchClasses.length) return null;
+    if (pitchClasses.length === 1) {
+      return {
+        label: `${chordPitchClassLabels[pitchClasses[0]]}:unison`,
+        confidence: 1,
+        pitchClasses,
+        complete: true
+      };
+    }
+
+    let best = null;
+    for (let root = 0; root < 12; root += 1) {
+      const intervalSet = new Set(pitchClasses.map((pc) => normalizePc(pc - root)));
+      chordTemplates.forEach((template) => {
+        const match = scoreChordMatch(intervalSet, template);
+        if (!best || match.score > best.score) {
+          best = { root, template, score: match.score, overlap: match.overlap };
+        }
+      });
+    }
+    if (!best) return null;
+    return {
+      label: `${chordPitchClassLabels[best.root]}:${best.template.quality}`,
+      confidence: best.score,
+      pitchClasses,
+      complete: best.overlap >= best.template.intervals.length
+    };
+  }
+
+  function parseChordRootPitchClass(label) {
+    if (!label) return null;
+    const root = String(label).split(":")[0];
+    const spellings = { C: 0, "C#": 1, Db: 1, D: 2, "D#": 3, Eb: 3, E: 4, F: 5, "F#": 6, Gb: 6, G: 7, "G#": 8, Ab: 8, A: 9, "A#": 10, Bb: 10, B: 11 };
+    return spellings[root] ?? null;
+  }
+
+  function circleModelFromNotes(notes) {
+    const pitched = (notes || []).filter((note) => Number.isFinite(Number(note.pitchMidi)));
+    if (!pitched.length) {
+      return {
+        state: "empty",
+        message: "Select notes to project pitch classes on the circle.",
+        tonalCenterLabel: null,
+        tonalCenterPitchClass: null,
+        chord: null,
+        nodes: circleOrder.map((pitchClass) => ({ pitchClass, label: pitchClassLabels[pitchClass], count: 0, active: false, intensity: 0 }))
+      };
+    }
+
+    const histogram = new Map();
+    pitched.forEach((note) => {
+      const pc = normalizePc(note.pitchMidi);
+      histogram.set(pc, (histogram.get(pc) || 0) + 1);
+    });
+    const ranked = [...histogram.entries()].sort((a, b) => b[1] - a[1]);
+    const strongestPitchClass = ranked[0]?.[0] ?? null;
+    const strongestCount = ranked[0]?.[1] ?? 0;
+    const secondCount = ranked[1]?.[1] ?? 0;
+    const chord = estimateChordFromMidi(pitched.map((note) => Number(note.pitchMidi)));
+    const chordRootPitchClass = parseChordRootPitchClass(chord?.label);
+    const stableByHistogram = strongestCount > secondCount;
+    const stableByChord = Boolean(chord && chordRootPitchClass != null && chord.confidence >= 0.65 && histogram.size >= 3);
+    const tonalCenterPitchClass = stableByChord ? chordRootPitchClass : strongestPitchClass;
+    const tonalCenterLabel = tonalCenterPitchClass == null ? null : `${pitchClassLabels[tonalCenterPitchClass]} (${tonalCenterPitchClass})`;
+    const state = stableByHistogram || stableByChord ? "stable" : "ambiguous";
+    const maxCount = Math.max(...histogram.values(), 1);
+    let message = `${histogram.size} pitch classes mapped from ${pitched.length} notes.`;
+    if (state === "stable" && tonalCenterLabel) {
+      message = `Tonal center leans to ${tonalCenterLabel}.`;
+    } else if (state === "ambiguous") {
+      message = `${histogram.size} pitch classes detected; tonal center is ambiguous.`;
+    }
+
+    return {
+      state,
+      message,
+      tonalCenterLabel,
+      tonalCenterPitchClass,
+      chord,
+      nodes: circleOrder.map((pitchClass) => {
+        const count = histogram.get(pitchClass) || 0;
+        return {
+          pitchClass,
+          label: pitchClassLabels[pitchClass],
+          count,
+          active: count > 0,
+          intensity: count > 0 ? count / maxCount : 0
+        };
+      })
+    };
+  }
+
+  function renderCircleModel(svg, messageNode, summaryNode, model, contextLabel) {
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    const ns = "http://www.w3.org/2000/svg";
+    function el(name, attrs, text) {
+      const node = document.createElementNS(ns, name);
+      Object.entries(attrs || {}).forEach(([key, value]) => node.setAttribute(key, value));
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    messageNode.textContent = model.message;
+    messageNode.className = `circle-message ${model.state}`;
+
+    svg.appendChild(el("circle", { cx: 120, cy: 120, r: 86, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-width": 1.4 }));
+    svg.appendChild(el("text", { x: 120, y: 116, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#0f172a" }, "Circle"));
+    svg.appendChild(el("text", { x: 120, y: 133, "text-anchor": "middle", "font-size": 11, fill: "#475569" }, contextLabel || "Pitch classes"));
+
+    model.nodes.forEach((node, index) => {
+      const angle = (index / model.nodes.length) * (Math.PI * 2) - Math.PI / 2;
+      const x = 120 + Math.cos(angle) * 82;
+      const y = 120 + Math.sin(angle) * 82;
+      const activeFill = `rgba(37, 99, 235, ${0.32 + node.intensity * 0.62})`;
+      const fill = node.active ? activeFill : "#e2e8f0";
+      const stroke = node.pitchClass === model.tonalCenterPitchClass ? "#10b981" : (node.active ? "#1d4ed8" : "#cbd5e1");
+      const strokeWidth = node.pitchClass === model.tonalCenterPitchClass ? 4 : 1.4;
+      svg.appendChild(el("circle", { cx: x.toFixed(1), cy: y.toFixed(1), r: node.active ? 17 : 14, fill, stroke, "stroke-width": strokeWidth }));
+      svg.appendChild(el("text", { x: x.toFixed(1), y: (y + 4).toFixed(1), "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: node.active ? "#ffffff" : "#475569" }, node.label));
+      if (node.count > 1) {
+        svg.appendChild(el("text", { x: (x + 12).toFixed(1), y: (y - 12).toFixed(1), "text-anchor": "middle", "font-size": 10, fill: "#0f172a" }, String(node.count)));
+      }
+    });
+
+    const activeNodes = model.nodes.filter((node) => node.active);
+    const counts = activeNodes.map((node) => `${node.label}:${node.count}`).join(" ");
+    const chordText = model.chord ? `${model.chord.label} (${Math.round(model.chord.confidence * 100)}%)` : "n/a";
+    summaryNode.innerHTML = `
+      <strong>Circle analysis:</strong> ${model.tonalCenterLabel || "no tonal center"}<br>
+      chord estimate: ${chordText}<br>
+      pitch-class counts: ${counts || "none"}
+    `;
+  }
+
   function flattenNotes(selection) {
     const notes = [];
     const rawElements = selection && selection.elements ? selection.elements : [];
@@ -215,6 +405,7 @@
   function drawSelectedNotes(selection) {
     const notes = flattenNotes(selection);
     while (notesSvg.firstChild) notesSvg.removeChild(notesSvg.firstChild);
+    renderCircleModel(selectedCircleSvg, selectedCircleMessage, selectedCircleSummary, circleModelFromNotes(notes), "Selected Notes");
     const ns = "http://www.w3.org/2000/svg";
     function el(name, attrs, text) {
       const node = document.createElementNS(ns, name);
@@ -291,6 +482,8 @@
     const measure = measureNotes.find((item) => item.measure === Number(measureNumber));
     if (!measure) return;
     const unique = measure.uniqueNotes || [];
+    const allNotes = measure.notes || [];
+    renderCircleModel(currentCircleSvg, currentCircleMessage, currentCircleSummary, circleModelFromNotes(allNotes), `Measure ${measure.measure}`);
     const pcs = [...new Set(unique.map((note) => note.pitchMidi % 12))].sort((a, b) => a - b);
     currentMeasureSummary.innerHTML = `
       <strong>Measure ${measure.measure}</strong><br>
@@ -299,7 +492,7 @@
       unique notes: ${unique.map((note) => note.pitchName + note.pitchMidi).join(", ") || "none"}<br>
       pitch-class set: ${pcs.join(", ") || "none"}
     `;
-    drawNoteCollection(currentMeasureSvg, measure.notes || [], currentMeasureSummary, `Measure ${measure.measure}`);
+    drawNoteCollection(currentMeasureSvg, allNotes, currentMeasureSummary, `Measure ${measure.measure}`);
   }
 
   async function pollLive() {
